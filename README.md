@@ -23,6 +23,12 @@
 - **فرانت‌اند داخل مخزن:** پوشه `frontend/` حالا بخشی از همین مخزن است و نیازی به submodule جداگانه ندارد.
 - **بروزرسانی از همین فورک:** اعلان نسخه جدید و نصب آپدیت از Releaseهای همین مخزن (`sinazlfb/s-ui-plus`) انجام می‌شود، نه مخزن اصلی S-UI.
 
+نصب سریع (لینوکس/مک):
+
+```bash
+bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
+```
+
 ساخت از سورس:
 
 ```bash
@@ -155,7 +161,7 @@ go test -tags "$(tags_for test)" -ldflags "$(ldflags_for test)" ./...
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for more development details.
 
-## Docker
+## Install using Docker
 
 Build your own image from this repository (the Dockerfile builds the vendored frontend):
 
@@ -163,11 +169,20 @@ Build your own image from this repository (the Dockerfile builds the vendored fr
 git clone https://github.com/sinazlfb/s-ui-plus.git
 cd s-ui-plus
 docker build -t s-ui-plus .
+
+docker run -itd \
+    -p 2095:2095 -p 2096:2096 -p 443:443 -p 80:80 \
+    -v $PWD/db/:/app/db/ \
+    -v $PWD/cert/:/root/cert/ \
+    --name s-ui --restart=unless-stopped \
+    s-ui-plus
 ```
 
 Or with Docker Compose (the included `docker-compose.yml` builds this repository):
 
 ```bash
+git clone https://github.com/sinazlfb/s-ui-plus.git
+cd s-ui-plus
 docker compose up -d --build
 ```
 
@@ -187,18 +202,87 @@ docker compose up -d --build
 - Subscription Path: `/sub/`
 - User/Password: `admin` (change it after the first login)
 
-## Install & Upgrade
+## Install & Upgrade to Latest Version
 
-Releases for S-UI Plus are published under this fork, and the installer downloads them from here:
-
-```bash
+### Linux/macOS
+```sh
 bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
 ```
 
-Installer language can be chosen with `SUI_LANG` (`en`, `fa`, `ru`, `vi`, `zhcn`, `zhtw`):
+#### Installer language
 
-```bash
+The installer is available in the same six languages as the panel: `en` (default), `fa`, `ru`, `vi`, `zhcn`, `zhtw`. Choose one with the `SUI_LANG` environment variable (when unset, your system `$LANG` is used as a hint):
+
+```sh
 SUI_LANG=fa bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
+```
+
+### Alpine Linux
+Alpine uses `apk` and OpenRC instead of `apt`/systemd. The install script detects Alpine automatically and sets up an OpenRC service. Since Alpine has no `bash` by default, install it first:
+
+```sh
+apk add bash
+bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
+```
+
+Manage the service with OpenRC: `rc-service s-ui start|stop|restart` and `rc-update add s-ui default`.
+
+### Windows
+1. Download the latest Windows release from [GitHub Releases](https://github.com/sinazlfb/s-ui-plus/releases/latest)
+2. Extract the ZIP file
+3. Run `install-windows.bat` as Administrator
+4. Follow the installation wizard
+
+## Install legacy Version
+
+**Step 1:** To install your desired legacy version, add the version to the end of the installation command. e.g., ver `v1.7.1.1`:
+
+```sh
+VERSION=v1.7.1.1 && bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/$VERSION/install.sh) $VERSION
+```
+
+## Manual installation
+
+### Linux/macOS
+1. Get the latest version of S-UI Plus based on your OS/Architecture from GitHub: [https://github.com/sinazlfb/s-ui-plus/releases/latest](https://github.com/sinazlfb/s-ui-plus/releases/latest)
+2. **OPTIONAL** Get the latest version of `s-ui.sh` [https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/s-ui.sh](https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/s-ui.sh)
+3. **OPTIONAL** Copy `s-ui.sh` to /usr/bin/ and run `chmod +x /usr/bin/s-ui`.
+4. Extract s-ui tar.gz file to a directory of your choice and navigate to the directory where you extracted the tar.gz file.
+5. Copy *.service files to /etc/systemd/system/ and run `systemctl daemon-reload`.
+6. Enable autostart and start S-UI service using `systemctl enable s-ui --now`
+7. Start sing-box service using `systemctl enable sing-box --now`
+
+### Windows
+1. Get the latest Windows version from GitHub: [https://github.com/sinazlfb/s-ui-plus/releases/latest](https://github.com/sinazlfb/s-ui-plus/releases/latest)
+2. Download the appropriate Windows package (e.g., `s-ui-windows-amd64.zip`)
+3. Extract the ZIP file to a directory of your choice
+4. Run `install-windows.bat` as Administrator
+5. Follow the installation wizard
+6. Access the panel at http://localhost:2095/app
+
+## Uninstall S-UI Plus
+
+### systemd
+```sh
+sudo -i
+
+systemctl disable s-ui  --now
+
+rm -f /etc/systemd/system/sing-box.service
+systemctl daemon-reload
+
+rm -fr /usr/local/s-ui
+rm /usr/bin/s-ui
+```
+
+### Alpine (OpenRC)
+```sh
+rc-service s-ui stop
+rc-update del s-ui default
+rm -f /etc/init.d/s-ui
+
+rm -fr /usr/local/s-ui
+rm /usr/bin/s-ui
 ```
 
 > The panel's update check and `s-ui update` in this fork point to `sinazlfb/s-ui-plus` releases (see `service/update.go` and `service/upgrade.go`). Upstream's [installation documentation](https://docs.alireza0.dev/docs/s-ui/) remains useful for S-UI concepts that this fork keeps.
