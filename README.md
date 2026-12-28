@@ -222,7 +222,7 @@ Version notifications and updates are wired to **this fork** (`https://github.co
    git push origin v1.7.1.2
    ```
 
-4. The **Release S-UI Plus** workflow (`.github/workflows/release.yml`) builds the Linux and Windows archives, generates `SHA256SUMS`, verifies that the tag matches `config/version`, and publishes the release as the latest release under this fork. The update badge and in-panel upgrade then pick it up automatically.
+4. The **Release S-UI Plus** workflow (`.github/workflows/release.yml`) builds the Linux and Windows archives, generates `SHA256SUMS`, verifies that the tag matches `config/version`, and publishes the release as the latest release under this fork. The update badge and in-panel upgrade then pick it up automatically. If a tag push does not start the workflow, run **Actions → Release S-UI Plus → Run workflow** and choose the release tag `vX.Y.Z` as the ref (a manual run from `main` builds but does not publish).
 
 ## Documentation
 
