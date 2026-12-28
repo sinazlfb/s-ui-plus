@@ -21,6 +21,7 @@
 - **رابط کاربری فشرده بازطراحی‌شده:** پنل با Tailwind CSS بازطراحی شده (مودال‌های فشرده، فرم‌های جمع‌وجور، تم روشن/تاریک، اعداد فارسی و تاریخ شمسی) و برندینگ آن به S-UI Plus تغییر کرده است.
 - **بهبود قوانین مسیریابی و DNS:** فعال/غیرفعال کردن قوانین بدون حذف آن‌ها، حفظ ترتیب، و پشتیبانی از گزینه‌های جدید sing-box (TLS Fragment/Spoof، Resolve، Optimistic DNS Cache، BBR و Hop Interval در Hysteria2، SSH/Taildrop در Tailscale و ویرایشگر JSON در فرم‌ها).
 - **فرانت‌اند داخل مخزن:** پوشه `frontend/` حالا بخشی از همین مخزن است و نیازی به submodule جداگانه ندارد.
+- **بروزرسانی از همین فورک:** اعلان نسخه جدید و نصب آپدیت از Releaseهای همین مخزن (`sinazlfb/s-ui-plus`) انجام می‌شود، نه مخزن اصلی S-UI.
 
 ساخت از سورس:
 
@@ -33,7 +34,7 @@ cd s-ui-plus
 
 ## What is S-UI Plus?
 
-S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.1** and keeps `config/name = s-ui` and `config/version = 1.7.1` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
+S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.1** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.1.1` for this first S-UI Plus release on top of upstream `1.7.1`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
 
 ## S-UI Plus additions
 
@@ -188,7 +189,7 @@ docker compose up -d --build
 
 ## Install & Upgrade
 
-When a release is published under this fork, the installer downloads this fork's releases:
+Releases for S-UI Plus are published under this fork, and the installer downloads them from here:
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
@@ -200,7 +201,28 @@ Installer language can be chosen with `SUI_LANG` (`en`, `fa`, `ru`, `vi`, `zhcn`
 SUI_LANG=fa bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
 ```
 
-> If no fork release is available yet, build from source as shown above. The panel's update check and `s-ui update` in this fork point to `sinazlfb/s-ui-plus` releases (see `service/update.go` and `service/upgrade.go`). Upstream's [installation documentation](https://docs.alireza0.dev/docs/s-ui/) remains useful for S-UI concepts that this fork keeps.
+> The panel's update check and `s-ui update` in this fork point to `sinazlfb/s-ui-plus` releases (see `service/update.go` and `service/upgrade.go`). Upstream's [installation documentation](https://docs.alireza0.dev/docs/s-ui/) remains useful for S-UI concepts that this fork keeps.
+
+## Updates from this fork
+
+Version notifications and updates are wired to **this fork** (`https://github.com/sinazlfb/s-ui-plus`), not to upstream S-UI:
+
+- **Update notification:** the panel calls `api/checkUpdate` on load (`frontend/src/store/modules/data.ts`); the backend (`service/update.go`) asks `https://api.github.com/repos/sinazlfb/s-ui-plus/releases/latest` and compares that tag with `config/version`. When a newer release is published here, the home page shows the "update available" badge and the Update dialog links to the fork's release page.
+- **In-panel update:** on systemd installations the Update button (`service/upgrade.go`) downloads `s-ui-linux-<arch>.tar.gz` and `SHA256SUMS` from `https://github.com/sinazlfb/s-ui-plus/releases/download/<tag>/`, verifies the checksum and binary version, replaces the binary and restarts the panel. Docker and manual installations show the corresponding commands (`docker compose pull && docker compose up -d` or `s-ui update`).
+- **Installer and CLI:** `install.sh` and `s-ui.sh` resolve the latest release and download archives/scripts from this fork as well.
+
+### Publishing a new version
+
+1. Bump `config/version` to a dotted numeric version greater than the previous one, e.g. `1.7.1.2` (tags must match `^v?[0-9]+(\.[0-9]+)*$`; no `-beta` or `+` suffix).
+2. Commit and push `main`.
+3. Create and push a tag matching the version with a `v` prefix (or publish a GitHub Release on that tag):
+
+   ```bash
+   git tag v1.7.1.2
+   git push origin v1.7.1.2
+   ```
+
+4. The **Release S-UI Plus** workflow (`.github/workflows/release.yml`) builds the Linux and Windows archives, generates `SHA256SUMS`, verifies that the tag matches `config/version`, and publishes the release as the latest release under this fork. The update badge and in-panel upgrade then pick it up automatically.
 
 ## Documentation
 

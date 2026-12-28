@@ -421,6 +421,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check release tag matches version
+        run: |
+          set -e
+          tag="${{ github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}"
+          version="$(tr -d '[:space:]' < config/version)"
+          if [ "${tag#v}" != "$version" ]; then
+            echo "Release tag ${tag} does not match config/version ${version}." >&2
+            echo "The panel offers an update only when the release version is newer, and verifies the downloaded binary with this version." >&2
+            exit 1
+          fi
+
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
@@ -444,5 +458,5 @@ jobs:
           tag: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}
           file: dist/*
           file_glob: true
-          prerelease: true
+          prerelease: false
           overwrite: true
