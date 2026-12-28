@@ -42,6 +42,18 @@ cd s-ui-plus
 
 S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.1** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.1.1` for this first S-UI Plus release on top of upstream `1.7.1`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
 
+## Screenshots
+
+Screenshots of the S-UI Plus compact UI running locally (light theme, English and Persian):
+
+| Dashboard (English) | Dashboard (فارسی) |
+| --- | --- |
+| ![Dashboard in English](media/dashboard-english-light.jpg) | ![داشبورد فارسی](media/dashboard-persian-light.jpg) |
+
+| Nodes (English) | Nodes (فارسی) |
+| --- | --- |
+| ![Nodes page in English](media/nodes-english-light.jpg) | ![صفحه نودها فارسی](media/nodes-persian-light.jpg) |
+
 ## S-UI Plus additions
 
 ### Nodes management
