@@ -96,8 +96,8 @@ func TestIsPublicAddr(t *testing.T) {
 		"fd00::1":              false,
 		"ff02::1":              false,
 	} {
-		if got := isPublicAddr(netip.MustParseAddr(address)); got != want {
-			t.Errorf("isPublicAddr(%s) = %v, want %v", address, got, want)
+		if got := IsPublicAddr(netip.MustParseAddr(address)); got != want {
+			t.Errorf("IsPublicAddr(%s) = %v, want %v", address, got, want)
 		}
 	}
 }

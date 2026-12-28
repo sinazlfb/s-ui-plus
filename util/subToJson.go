@@ -81,7 +81,7 @@ func dialExternal(ctx context.Context, network, address string) (net.Conn, error
 			if err != nil {
 				return err
 			}
-			if !isPublicAddr(addrPort.Addr()) {
+			if !IsPublicAddr(addrPort.Addr()) {
 				return common.NewErrorf("non-public address %s refused: only an address written into the subscription URL itself may be one", resolved)
 			}
 			return nil
@@ -95,10 +95,10 @@ func dialExternal(ctx context.Context, network, address string) (net.Conn, error
 // clouds use it.
 var sharedAddressSpace = netip.MustParsePrefix("100.64.0.0/10")
 
-// isPublicAddr reports whether addr lies outside the loopback, private,
+// IsPublicAddr reports whether addr lies outside the loopback, private,
 // link-local (where cloud metadata is served), shared, multicast and
 // unspecified ranges. An IPv4-mapped IPv6 address counts as its IPv4 address.
-func isPublicAddr(addr netip.Addr) bool {
+func IsPublicAddr(addr netip.Addr) bool {
 	addr = addr.Unmap()
 	return addr.IsGlobalUnicast() && !addr.IsPrivate() && !sharedAddressSpace.Contains(addr)
 }

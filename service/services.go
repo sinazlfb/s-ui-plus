@@ -8,6 +8,7 @@ import (
 	"github.com/alireza0/s-ui/database/model"
 	"github.com/alireza0/s-ui/util/common"
 
+	"github.com/sagernet/sing-box/constant"
 	"gorm.io/gorm"
 )
 
@@ -26,6 +27,7 @@ func (s *ServicesService) GetAll() (*[]map[string]interface{}, error) {
 			"id":     srv.Id,
 			"type":   srv.Type,
 			"tag":    srv.Tag,
+			"enable": srv.Enable,
 			"tls_id": srv.TlsId,
 		}
 		if srv.Options != nil {
@@ -46,7 +48,7 @@ func (s *ServicesService) GetAll() (*[]map[string]interface{}, error) {
 func (s *ServicesService) GetAllConfig(db *gorm.DB) ([]json.RawMessage, error) {
 	var servicesJson []json.RawMessage
 	var services []*model.Service
-	err := db.Model(model.Service{}).Preload("Tls").Find(&services).Error
+	err := db.Model(model.Service{}).Where("enable = ?", true).Preload("Tls").Find(&services).Error
 	if err != nil {
 		return nil, err
 	}
@@ -87,40 +89,69 @@ func (s *ServicesService) Save(tx *gorm.DB, act string, data json.RawMessage) er
 			}
 		}
 
-		var oldTag string
+		var old model.Service
+		oldTag := ""
+		oldEnable := false
 		if act == "edit" {
 			// An edit needs its row, core running or not: tx.Save would insert a deleted service again
-			err = tx.Model(model.Service{}).Select("tag").Where("id = ?", srv.Id).First(&oldTag).Error
+			err = tx.Model(model.Service{}).Where("id = ?", srv.Id).First(&old).Error
 			if err != nil {
 				return err
+			}
+			oldTag = old.Tag
+			oldEnable = old.Enable
+			// An edit that says nothing about the switch keeps what is stored
+			if !srv.EnableSet {
+				srv.Enable = old.Enable
+			}
+			if oldTag != srv.Tag || srv.Type != constant.TypeResolved {
+				if err = checkServiceReferences(tx, oldTag); err != nil {
+					return err
+				}
 			}
 		}
+		enable := srv.Enable
 
+		// The core is only called now: a rollback cannot take a service out again
 		if corePtr.IsRunning() {
-			configData, err := srv.MarshalJSON()
-			if err != nil {
-				return err
-			}
-			if act == "edit" {
+			if act == "edit" && (oldEnable || oldTag != srv.Tag) {
 				err = corePtr.RemoveService(oldTag)
 				if err != nil && err != os.ErrInvalid {
 					return err
 				}
 			}
-			err = corePtr.AddService(configData)
-			if err != nil {
-				return err
+			if enable {
+				configData, err := srv.MarshalJSON()
+				if err != nil {
+					return err
+				}
+				err = corePtr.AddService(configData)
+				if err != nil {
+					return err
+				}
 			}
 		}
 
+		// Create skips a false bool for the column default and reads the
+		// default back into the struct, so the flag is kept and set after it
 		err = tx.Save(&srv).Error
 		if err != nil {
 			return err
+		}
+		if act == "new" && !enable {
+			srv.Enable = false
+			err = tx.Model(model.Service{}).Where("id = ?", srv.Id).Update("enable", false).Error
+			if err != nil {
+				return err
+			}
 		}
 	case "del":
 		var tag string
 		err = json.Unmarshal(data, &tag)
 		if err != nil {
+			return err
+		}
+		if err = checkServiceReferences(tx, tag); err != nil {
 			return err
 		}
 		if corePtr.IsRunning() {
@@ -162,7 +193,7 @@ func (s *ServicesService) RestartServices(tx *gorm.DB, ids []uint) error {
 		return nil
 	}
 	var services []*model.Service
-	err := tx.Model(model.Service{}).Preload("Tls").Where("id in ?", ids).Find(&services).Error
+	err := tx.Model(model.Service{}).Preload("Tls").Where("id in ? AND enable = ?", ids, true).Find(&services).Error
 	if err != nil {
 		return err
 	}

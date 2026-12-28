@@ -1,13 +1,21 @@
 package api
 
 import (
+	"archive/zip"
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/url"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
+	"unicode"
 
+	configPkg "github.com/alireza0/s-ui/config"
 	"github.com/alireza0/s-ui/database"
+	"github.com/alireza0/s-ui/database/model"
 	"github.com/alireza0/s-ui/logger"
 	"github.com/alireza0/s-ui/service"
 	"github.com/alireza0/s-ui/util"
@@ -24,6 +32,7 @@ type ApiService struct {
 	service.TlsService
 	service.InboundService
 	service.OutboundService
+	service.NodeService
 	service.EndpointService
 	service.ServicesService
 	service.PanelService
@@ -43,11 +52,12 @@ func (a *ApiService) LoadData(c *gin.Context) {
 
 func (a *ApiService) getData(c *gin.Context) (interface{}, error) {
 	data := make(map[string]interface{}, 0)
-	lu := c.Query("lu")
-	isUpdated, err := a.ConfigService.CheckChanges(lu)
+	// time is what the page sends back as lu.
+	isUpdated, current, err := a.ConfigService.CheckChanges(c.Query("lu"))
 	if err != nil {
 		return "", err
 	}
+	data["time"] = current
 	onlines, err := a.StatsService.GetOnlines()
 
 	// Carried on every poll so the panel can keep saying the core is down on
@@ -92,11 +102,27 @@ func (a *ApiService) getData(c *gin.Context) (interface{}, error) {
 		if err != nil {
 			return "", err
 		}
+		nodes, err := a.NodeService.GetAll()
+		if err != nil {
+			return "", err
+		}
 		endpoints, err := a.EndpointService.GetAll()
 		if err != nil {
 			return "", err
 		}
 		services, err := a.ServicesService.GetAll()
+		if err != nil {
+			return "", err
+		}
+		rules, err := a.RouteRuleService.GetAll()
+		if err != nil {
+			return "", err
+		}
+		dnsServers, err := a.DnsServerService.GetAll()
+		if err != nil {
+			return "", err
+		}
+		dnsRules, err := a.DnsRuleService.GetAll()
 		if err != nil {
 			return "", err
 		}
@@ -114,12 +140,17 @@ func (a *ApiService) getData(c *gin.Context) (interface{}, error) {
 		data["tls"] = tlsConfigs
 		data["inbounds"] = inbounds
 		data["outbounds"] = outbounds
+		data["nodes"] = nodes
 		data["endpoints"] = endpoints
 		data["services"] = services
+		data["rules"] = rules
+		data["dnsservers"] = dnsServers
+		data["dnsrules"] = dnsRules
 		data["subURI"] = subURI
 		data["enableTraffic"] = trafficAge > 0
 		data["onlines"] = onlines
 		data["os"] = runtime.GOOS
+		data["version"] = configPkg.GetVersion()
 	} else {
 		data["onlines"] = onlines
 	}
@@ -128,8 +159,29 @@ func (a *ApiService) getData(c *gin.Context) (interface{}, error) {
 }
 
 func (a *ApiService) LoadPartialData(c *gin.Context, objs []string) error {
-	data := make(map[string]interface{}, 0)
+	return a.loadPartial(c, objs, map[string]interface{}{})
+}
+
+// loadPartial adds the objects to data and sends it.
+func (a *ApiService) loadPartial(c *gin.Context, objs []string, data map[string]interface{}) error {
 	id := c.Query("id")
+	// A node answers for its own objects: the Inbounds page and the inbound
+	// form read a node's inbounds, tls templates and clients through it.
+	if nodeID := c.Query("node"); nodeID != "" && nodeID != "0" {
+		node, err := a.NodeService.Get(nodeID)
+		if err != nil {
+			return err
+		}
+		for _, obj := range objs {
+			raw, err := a.NodeService.NodeList(node, obj, id)
+			if err != nil {
+				return err
+			}
+			data[obj] = raw
+		}
+		jsonObj(c, data, nil)
+		return nil
+	}
 
 	for _, obj := range objs {
 		switch obj {
@@ -145,6 +197,12 @@ func (a *ApiService) LoadPartialData(c *gin.Context, objs []string) error {
 				return err
 			}
 			data[obj] = outbounds
+		case "nodes":
+			nodes, err := a.NodeService.GetAll()
+			if err != nil {
+				return err
+			}
+			data[obj] = nodes
 		case "endpoints":
 			endpoints, err := a.EndpointService.GetAll()
 			if err != nil {
@@ -157,6 +215,24 @@ func (a *ApiService) LoadPartialData(c *gin.Context, objs []string) error {
 				return err
 			}
 			data[obj] = services
+		case "rules":
+			rules, err := a.RouteRuleService.GetAll()
+			if err != nil {
+				return err
+			}
+			data[obj] = rules
+		case "dnsservers":
+			servers, err := a.DnsServerService.GetAll()
+			if err != nil {
+				return err
+			}
+			data[obj] = servers
+		case "dnsrules":
+			rules, err := a.DnsRuleService.GetAll()
+			if err != nil {
+				return err
+			}
+			data[obj] = rules
 		case "tls":
 			tlsConfigs, err := a.TlsService.GetAll()
 			if err != nil {
@@ -216,6 +292,33 @@ func (a *ApiService) GetStats(c *gin.Context) {
 	}
 	start, _ := strconv.ParseInt(c.Query("start"), 10, 64)
 	end, _ := strconv.ParseInt(c.Query("end"), 10, 64)
+	// A client on a node is charted from the node's own history: the traffic it
+	// moved was counted by the node's core, not this one.
+	if nodeID := c.Query("node"); nodeID != "" && nodeID != "0" {
+		node, err := a.NodeService.Get(nodeID)
+		if err != nil {
+			jsonMsg(c, "", err)
+			return
+		}
+		query := url.Values{
+			"resource": {resource},
+			"tag":      {tag},
+			"limit":    {strconv.Itoa(limit)},
+		}
+		if start > 0 {
+			query.Set("start", strconv.FormatInt(start, 10))
+		}
+		if end > 0 {
+			query.Set("end", strconv.FormatInt(end, 10))
+		}
+		raw, err := a.NodeService.NodeStats(node, query)
+		if err != nil {
+			jsonMsg(c, "", err)
+			return
+		}
+		jsonObj(c, raw, nil)
+		return
+	}
 	data, err := a.StatsService.GetStats(resource, tag, limit, start, end)
 	if err != nil {
 		jsonMsg(c, "", err)
@@ -382,12 +485,28 @@ func (a *ApiService) Save(c *gin.Context, loginUser string) {
 	data := c.Request.FormValue("data")
 	initUsers := c.Request.FormValue("initUsers")
 	configBase := c.Request.FormValue("configBase")
+	// A node save is the node's change, not this panel's: it is posted to the
+	// node, and nothing is written here.
+	if nodeID := c.Request.FormValue("node"); nodeID != "" && nodeID != "0" {
+		node, err := a.NodeService.Get(nodeID)
+		if err != nil {
+			jsonMsg(c, "save", err)
+			return
+		}
+		err = a.NodeService.SaveOnNode(node, obj, act, data, initUsers, configBase)
+		jsonMsg(c, "save", err)
+		return
+	}
 	objs, err := a.ConfigService.Save(obj, act, json.RawMessage(data), initUsers, loginUser, hostname, configBase)
 	if err != nil {
 		jsonMsg(c, "save", err)
 		return
 	}
-	err = a.LoadPartialData(c, objs)
+	answer := map[string]interface{}{}
+	if seen, ok := a.ConfigService.SeenAfterSave(c.Request.FormValue("lu")); ok {
+		answer["time"] = seen
+	}
+	err = a.loadPartial(c, objs, answer)
 	if err != nil {
 		jsonMsg(c, obj, err)
 	}
@@ -460,7 +579,7 @@ func (a *ApiService) ImportDb(c *gin.Context) {
 	}
 	// Every open page now holds data the restore replaced: make their next
 	// poll fetch it all again. The restart keeps this process (#1374).
-	service.LastUpdate = time.Now().Unix()
+	service.MarkUpdated()
 	result := gin.H{"clearedTls": cleared}
 	// The backup brings its own port, path, domain and certificates, so after
 	// the restart the panel may answer somewhere else. Say where, so the page
@@ -543,7 +662,7 @@ func (a *ApiService) DeleteToken(c *gin.Context) {
 }
 
 func (a *ApiService) GetSingboxConfig(c *gin.Context) {
-	rawConfig, err := a.ConfigService.GetConfig("")
+	rawConfig, err := a.ConfigService.GetConfig()
 	if err != nil {
 		c.Status(400)
 		c.Writer.WriteString(err.Error())
@@ -566,4 +685,253 @@ func (a *ApiService) GetCertPing(c *gin.Context) {
 	port := c.PostForm("port")
 	tlsPing, err := util.GetTlsPing(domain, port)
 	jsonObj(c, tlsPing, err)
+}
+
+func (a *ApiService) GetNodeStatus(c *gin.Context) {
+	statuses, err := a.NodeService.Statuses()
+	jsonObj(c, statuses, err)
+}
+
+func (a *ApiService) GetNodeInbounds(c *gin.Context) {
+	inbounds, errs := a.NodeService.ListNodeInbounds()
+	jsonObj(c, gin.H{"inbounds": inbounds, "errors": errs}, nil)
+}
+
+func (a *ApiService) GetNodeClients(c *gin.Context) {
+	clients, errs := a.NodeService.ListNodeClients()
+	jsonObj(c, gin.H{"clients": clients, "errors": errs}, nil)
+}
+
+// GetNodeSubURI answers with the subscription base of one node, so a client
+// living on that node gets links on the node's own subscription server.
+func (a *ApiService) GetNodeSubURI(c *gin.Context) {
+	node, err := a.NodeService.Get(c.Query("node"))
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	subURI, err := a.NodeService.NodeSubURI(node)
+	jsonObj(c, gin.H{"subURI": subURI}, err)
+}
+
+// backupPart makes a node or table name safe in a download filename: path
+// separators and other punctuation become underscores, so a name never names
+// a directory or breaks the headers.
+func backupPart(name string) string {
+	var b strings.Builder
+	for _, r := range name {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-' || r == '_' || r == '.' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	part := strings.Trim(b.String(), "._-")
+	if runes := []rune(part); len(runes) > 48 {
+		part = string(runes[:48])
+	}
+	return part
+}
+
+// backupHeaderPart is backupPart as an HTTP header value can carry it. A name
+// outside ASCII falls back to the node's id.
+func backupHeaderPart(node *model.Node) string {
+	part := backupPart(node.Name)
+	if part != "" {
+		ascii := true
+		for _, r := range part {
+			if r < 0x20 || r > 0x7e || r == '"' || r == '\\' || r == ';' {
+				ascii = false
+				break
+			}
+		}
+		if ascii {
+			return part
+		}
+	}
+	return "node-" + strconv.FormatUint(uint64(node.Id), 10)
+}
+
+// GetNodeBackup downloads one node's database backup through this panel, using
+// the token and TLS settings stored for that node.
+func (a *ApiService) GetNodeBackup(c *gin.Context) {
+	node, err := a.NodeService.Get(c.Query("node"))
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	data, err := a.NodeService.NodeBackup(node, c.Query("exclude"))
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	filename := fmt.Sprintf("s-ui_%s_%s.db", backupHeaderPart(node), time.Now().Format("20060102-150405"))
+	c.Header("Content-Type", "application/octet-stream")
+	c.Header("Content-Disposition", `attachment; filename="`+filename+`"`)
+	_, _ = c.Writer.Write(data)
+}
+
+// GetNodeBackups downloads the panel's own backup together with the backup of
+// every enabled node, as one archive. Nodes that could not be reached are
+// named in node-errors.txt inside the archive and counted in a header.
+func (a *ApiService) GetNodeBackups(c *gin.Context) {
+	exclude := c.Query("exclude")
+	stamp := time.Now().Format("20060102-150405")
+	mainDb, err := database.GetDb(exclude)
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	results, err := a.NodeService.NodeBackups(exclude)
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	add := func(name string, data []byte) error {
+		w, err := zw.Create(name)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	}
+	if err := add("s-ui_"+stamp+".db", mainDb); err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	used := map[string]bool{}
+	var failures []string
+	for _, r := range results {
+		if r.Error != "" {
+			name := strings.Join(strings.Fields(r.Name), " ")
+			if name == "" {
+				name = "node-" + strconv.FormatUint(uint64(r.NodeId), 10)
+			}
+			failures = append(failures, fmt.Sprintf("%s (#%d): %s", name, r.NodeId, r.Error))
+			continue
+		}
+		part := backupPart(r.Name)
+		if part == "" {
+			part = "node-" + strconv.FormatUint(uint64(r.NodeId), 10)
+		}
+		entry := "node-" + part + "_" + stamp + ".db"
+		if used[entry] {
+			entry = fmt.Sprintf("node-%s-%d_%s.db", part, r.NodeId, stamp)
+		}
+		used[entry] = true
+		if err := add(entry, r.Data); err != nil {
+			jsonMsg(c, "", err)
+			return
+		}
+	}
+	if len(failures) > 0 {
+		if err := add("node-errors.txt", []byte(strings.Join(failures, "\n")+"\n")); err != nil {
+			jsonMsg(c, "", err)
+			return
+		}
+	}
+	if err := zw.Close(); err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+
+	if len(failures) > 0 {
+		c.Header("X-Node-Backup-Errors", strconv.Itoa(len(failures)))
+	}
+	c.Header("Content-Type", "application/zip")
+	c.Header("Content-Disposition", `attachment; filename="s-ui_backup_`+stamp+`.zip"`)
+	_, _ = c.Writer.Write(buf.Bytes())
+}
+
+// RestoreNodeBackup replaces one node's database with an uploaded backup. The
+// connection fields in the form are used to reach the node (so an IP change
+// can be restored to a new server in one step) and are stored once the node
+// accepts the import. The backup gets this panel's node token written into it
+// first, so the token API still accepts this panel after the import.
+func (a *ApiService) RestoreNodeBackup(c *gin.Context) {
+	node, err := a.NodeService.Get(c.PostForm("node"))
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	oldAddress := node.Address
+	if value, ok := c.GetPostForm("scheme"); ok {
+		node.Scheme = value
+	}
+	if value, ok := c.GetPostForm("address"); ok {
+		node.Address = value
+	}
+	if value, ok := c.GetPostForm("port"); ok {
+		port, err := strconv.Atoi(strings.TrimSpace(value))
+		if err != nil {
+			jsonMsg(c, "", common.NewError("invalid node port"))
+			return
+		}
+		node.Port = port
+	}
+	if value, ok := c.GetPostForm("basePath"); ok {
+		node.BasePath = value
+	}
+	if value, ok := c.GetPostForm("token"); ok {
+		node.Token = value
+	}
+	if value, ok := c.GetPostForm("allowPrivate"); ok {
+		node.AllowPrivate = formBool(value)
+	}
+	if err := a.NodeService.NormalizeNode(node); err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	file, _, err := c.Request.FormFile("db")
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	defer file.Close()
+	prepared, err := database.PrepareNodeRestore(file, database.NodeRestoreOptions{
+		Token:         node.Token,
+		UpdateAddress: formBool(c.PostForm("updateAddress")),
+		OldAddress:    oldAddress,
+		NewAddress:    node.Address,
+	})
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	result, err := a.NodeService.RestoreBackup(node, prepared)
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	jsonObj(c, result, nil)
+}
+
+func formBool(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
+}
+
+func (a *ApiService) TestNode(c *gin.Context) {
+	id := c.Request.FormValue("id")
+	data := c.Request.FormValue("data")
+	var node model.Node
+	if id != "" && id != "0" {
+		stored, err := a.NodeService.Get(id)
+		if err != nil {
+			jsonMsg(c, "", err)
+			return
+		}
+		node = *stored
+	} else if err := json.Unmarshal([]byte(data), &node); err != nil {
+		jsonMsg(c, "", common.NewError("invalid node data"))
+		return
+	}
+	status := a.NodeService.TestNode(&node)
+	jsonObj(c, status, nil)
 }

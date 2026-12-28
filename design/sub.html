@@ -1,0 +1,780 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>S-UI — وضعیت اشتراک (Subscription)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#2563EB',
+        'brand-blue-soft': '#3B82F6',
+        'brand-blue-glow': '#60A5FA',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF6FF',
+        'light-on-primary-container': '#1D4ED8',
+        'light-secondary': '#3B82F6',
+        'light-on-secondary': '#1E1E1E',
+        'light-secondary-container': '#DBEAFE',
+        'light-on-secondary-container': '#1E40AF',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-success': '#059669',
+        'light-on-success': '#1C1C1C',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#065F46',
+        'light-warning': '#D97706',
+        'light-on-warning': '#2A2A2A',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#92400E',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#991B1B',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B0F19',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-secondary': '#3B82F6',
+        'dark-on-secondary': '#0B0F19',
+        'dark-secondary-container': '#172554',
+        'dark-on-secondary-container': '#93C5FD',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container-low': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#273549',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-success': '#34D399',
+        'dark-on-success': '#064E3B',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#A7F3D0',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FDE68A',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#450A0A',
+        'dark-on-error-container': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Vazirmatn"', 'sans-serif'],
+        'headline': ['"Vazirmatn"', 'sans-serif'],
+        'title': ['"Vazirmatn"', 'sans-serif'],
+        'body': ['"Vazirmatn"', 'sans-serif'],
+        'label': ['"Vazirmatn"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '500' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    [hidden] { display: none !important; }
+    * { -webkit-tap-highlight-color: transparent; }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-animate { animation: sheetSlideUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow { animation: spinSlow 0.9s linear infinite; }
+  </style>
+</head>
+<body class="min-h-[884px] bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container transition-colors duration-state-change" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Sticky Frosted-Glass Top Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/85 dark:bg-dark-surface/85 backdrop-blur-xl border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="w-full max-w-[540px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-primary dark:text-dark-primary">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="6" rx="2"></rect>
+            <rect x="4" y="14" width="16" height="6" rx="2"></rect>
+            <path d="M8 7h.01M8 17h.01M12 7h4M12 17h4"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">وضعیت اشتراک S-UI</span>
+          <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">Sing-box Client Portal</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" aria-label="تغییر تم" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer">
+          <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <span class="inline-flex items-center gap-1 px-2.5 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">translate</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">فارسی</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Mobile-First Container -->
+  <main class="w-full max-w-[540px] mx-auto px-4 pt-4 pb-12 flex flex-col gap-3.5">
+
+    <!-- Top Segmented Control -->
+    <nav aria-label="بخش‌های وضعیت اشتراک" class="grid grid-cols-2 p-1 rounded-2xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+      <button id="seg-btn-overview" type="button" onclick="switchSubTab(&#39;overview&#39;)" aria-pressed="true" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm font-label text-label-lg transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">donut_large</span>
+        <span>نمای کلی</span>
+      </button>
+
+      <button id="seg-btn-status" type="button" onclick="switchSubTab(&#39;status&#39;)" aria-pressed="false" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span>
+        <span>وضعیت سرویس</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: نمای کلی (Overview)                                -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" aria-label="نمای کلی اشتراک" class="flex flex-col gap-3.5">
+
+      <!-- 1. User Header Card -->
+      <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 shrink-0 rounded-full bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-primary dark:text-dark-primary">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h1 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">سینا ذوالفقاری</h1>
+            <div class="flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">layers</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">خانواده</span>
+            </div>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+          <span>فعال</span>
+        </span>
+      </article>
+
+      <!-- 2. Two-Column Semi-Circular Gauges -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Data Volume Gauge -->
+        <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col items-center justify-between gap-2">
+          <div class="w-full flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">مصرف حجم</span>
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">data_usage</span>
+          </div>
+
+          <div class="relative w-full max-w-[148px] flex flex-col items-center pt-1">
+            <svg class="w-full h-auto overflow-visible" viewBox="0 0 140 82" aria-hidden="true">
+              <!-- Track Arc -->
+              <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" class="stroke-light-surface-container-high dark:stroke-dark-surface-container-high" stroke-width="10" stroke-linecap="round"></path>
+              <!-- Active Blue Arc -->
+              <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="10" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="28"></path>
+            </svg>
+            <div class=" -mt-8 flex flex-col items-center text-center">
+              <span class="font-headline text-title-md text-light-primary dark:text-dark-primary">نامحدود</span>
+              <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5" dir="ltr">404.57 از ∞</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Time Validity Gauge -->
+        <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col items-center justify-between gap-2">
+          <div class="w-full flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">اعتبار زمانی</span>
+            <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">schedule</span>
+          </div>
+
+          <div class="relative w-full max-w-[148px] flex flex-col items-center pt-1">
+            <svg class="w-full h-auto overflow-visible" viewBox="0 0 140 82" aria-hidden="true">
+              <!-- Track Arc -->
+              <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" class="stroke-light-surface-container-high dark:stroke-dark-surface-container-high" stroke-width="10" stroke-linecap="round"></path>
+              <!-- Active Blue Arc -->
+              <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="10" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="0"></path>
+            </svg>
+            <div class="-mt-8 flex flex-col items-center text-center">
+              <span class="font-headline text-title-md text-light-primary dark:text-dark-primary">نامحدود</span>
+              <span class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5"><span class="font-mono" dir="ltr">∞</span> بدون انقضا</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 3. Traffic Breakdown Card -->
+      <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">swap_vert</span>
+            <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">تفکیک ترافیک مصرفی</h2>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+            <span class="font-mono" dir="ltr">404.57</span> گیگابایت
+          </span>
+        </div>
+
+        <!-- Two-Color Progress Bar (83.6% Download / 16.4% Upload) -->
+        <div class="w-full h-2.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden flex" role="img" aria-label="نسبت دانلود ۳۳۸.۴۰ گیگابایت و آپلود ۶۶.۱۷ گیگابایت">
+          <div class="h-full bg-light-primary dark:bg-dark-primary transition-all" style="width: 83.64%"></div>
+          <div class="h-full bg-light-success dark:bg-dark-success transition-all" style="width: 16.36%"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary shrink-0"></span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">دانلود:</span>
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums"><span class="font-mono" dir="ltr">338.40</span> گیگابایت</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-success dark:bg-dark-success shrink-0"></span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">آپلود:</span>
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums"><span class="font-mono" dir="ltr">66.17</span> گیگابایت</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Subscription Period Status Card -->
+      <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-4 py-1 flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+        <div class="py-3 flex items-center justify-between gap-3">
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">تاریخ شروع</span>
+          <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">۱۹ آذر ۱۴۰۵</span>
+        </div>
+
+        <div class="py-3 flex items-center justify-between gap-3">
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">تاریخ انقضا</span>
+          <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">بدون انقضا</span>
+        </div>
+
+        <div class="py-3 flex items-center justify-between gap-3">
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ترافیک باقیمانده</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">نامحدود</span>
+        </div>
+
+        <div class="py-3 flex items-center justify-between gap-3">
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">وضعیت سرورها</span>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm tabular-nums">5 سرور</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+              <span>آنلاین</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Bottom Action Buttons -->
+      <div class="flex flex-col gap-2.5 pt-0.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openSubModal(&#39;sub-link&#39;)" class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-95 transition-all active:scale-[0.98] font-label text-label-lg cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+            <span>دریافت لینک ساب</span>
+          </button>
+
+          <button type="button" onclick="openSubModal(&#39;server-list&#39;)" class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-all active:scale-[0.98] font-label text-label-lg cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span>
+            <span>لیست سرورها (5)</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="copyAllConfigs()" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-all active:scale-[0.98] font-label text-label-lg cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+          <span>کپی یکجای تمام کانفیگ‌ها</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: وضعیت سرویس (Service Status & Ping)                -->
+    <!-- ========================================================= -->
+    <section id="tab-status" aria-label="وضعیت سرویس و پینگ" class="flex flex-col gap-3.5" hidden>
+
+      <article class="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3.5">
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">network_check</span>
+            <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">وضعیت و پینگ از دستگاه شما</h2>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm tabular-nums shrink-0">4 از 4 فعال</span>
+        </div>
+
+        <!-- 4 Server Ping Cards -->
+        <div id="ping-server-list" class="flex flex-col gap-2.5">
+          <!-- Server 1: Germany -->
+          <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden shrink-0 flex items-center justify-center bg-light-surface dark:bg-dark-surface">
+                <!-- Germany Flag SVG -->
+                <svg class="w-9 h-9" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect width="36" height="12" y="0" fill="#1E293B"></rect>
+                  <rect width="36" height="12" y="12" fill="#DC2626"></rect>
+                  <rect width="36" height="12" y="24" fill="#F59E0B"></rect>
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">سرور اصلی خارج</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">هسته مرکزی</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-success dark:text-dark-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+                <span>آنلاین</span>
+              </span>
+              <span data-ping-ms="185" class="ping-badge inline-flex items-center justify-center min-w-16 px-2.5 py-1 rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-mono text-[12px] tabular-nums" dir="ltr">185 ms</span>
+            </div>
+          </div>
+
+          <!-- Server 2: Iran 1 (Shatel) -->
+          <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden shrink-0 flex items-center justify-center bg-light-surface dark:bg-dark-surface">
+                <!-- Iran Flag SVG -->
+                <svg class="w-9 h-9" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect width="36" height="12" y="0" fill="#059669"></rect>
+                  <rect width="36" height="12" y="12" fill="#FFFFFF"></rect>
+                  <rect width="36" height="12" y="24" fill="#DC2626"></rect>
+                  <circle cx="18" cy="18" r="2.2" fill="#DC2626"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">سرور ایران ۱ (شاتل)</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">مسیر ارتباطی اول</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-success dark:text-dark-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+                <span>آنلاین</span>
+              </span>
+              <span data-ping-ms="179" class="ping-badge inline-flex items-center justify-center min-w-16 px-2.5 py-1 rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-mono text-[12px] tabular-nums" dir="ltr">179 ms</span>
+            </div>
+          </div>
+
+          <!-- Server 3: Iran 2 (Respina) -->
+          <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden shrink-0 flex items-center justify-center bg-light-surface dark:bg-dark-surface">
+                <!-- Iran Flag SVG -->
+                <svg class="w-9 h-9" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect width="36" height="12" y="0" fill="#059669"></rect>
+                  <rect width="36" height="12" y="12" fill="#FFFFFF"></rect>
+                  <rect width="36" height="12" y="24" fill="#DC2626"></rect>
+                  <circle cx="18" cy="18" r="2.2" fill="#DC2626"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">سرور ایران ۲ (رسپینا)</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">مسیر ارتباطی دوم</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-success dark:text-dark-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+                <span>آنلاین</span>
+              </span>
+              <span data-ping-ms="362" class="ping-badge inline-flex items-center justify-center min-w-16 px-2.5 py-1 rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-mono text-[12px] tabular-nums" dir="ltr">362 ms</span>
+            </div>
+          </div>
+
+          <!-- Server 4: Iran 3 (Pishgaman) -->
+          <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden shrink-0 flex items-center justify-center bg-light-surface dark:bg-dark-surface">
+                <!-- Iran Flag SVG -->
+                <svg class="w-9 h-9" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect width="36" height="12" y="0" fill="#059669"></rect>
+                  <rect width="36" height="12" y="12" fill="#FFFFFF"></rect>
+                  <rect width="36" height="12" y="24" fill="#DC2626"></rect>
+                  <circle cx="18" cy="18" r="2.2" fill="#DC2626"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">سرور ایران ۳ (پیشگامان)</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">مسیر ارتباطی سوم</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-success dark:text-dark-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+                <span>آنلاین</span>
+              </span>
+              <span data-ping-ms="170" class="ping-badge inline-flex items-center justify-center min-w-16 px-2.5 py-1 rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-mono text-[12px] tabular-nums" dir="ltr">170 ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Re-test Ping Button -->
+        <button id="btn-retest-ping" type="button" onclick="retestPing()" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-all active:scale-[0.98] font-label text-label-lg cursor-pointer">
+          <span id="retest-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span id="retest-label">تست مجدد پینگ از اینترنت من</span>
+        </button>
+      </article>
+
+      <!-- Info Box -->
+      <aside aria-label="راهنمای تست پینگ" class="rounded-2xl bg-light-primary-container/50 dark:bg-dark-primary-container/30 border border-light-primary/20 dark:border-dark-primary/25 p-3.5 flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+          پینگ‌ها (<span class="font-mono" dir="ltr">ms</span>) به صورت مستقیم از دستگاه و اینترنت فعلی شما اندازه‌گیری می‌شوند. برای دریافت نتیجه دقیق‌تر، در صورت روشن بودن فیلترشکن آن را خاموش کرده و مجدداً تست بگیرید.
+        </p>
+      </aside>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: دریافت لینک ساب (Subscription Link + QR)          -->
+  <!-- ========================================================= -->
+  <div id="modal-sub-link" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4" hidden role="dialog" aria-modal="true" aria-labelledby="modal-sub-link-title">
+    <div class="sheet-animate w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-4">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="modal-sub-link-title" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">دریافت لینک ساب</h3>
+        <button type="button" onclick="closeSubModals()" aria-label="بستن" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Clean QR Code Frame -->
+      <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col items-center gap-3">
+        <div class="p-3 rounded-xl bg-white border border-light-outline-variant">
+          <svg class="w-36 h-36 text-light-on-background" viewBox="0 0 29 29" fill="currentColor" aria-label="کد QR اشتراک">
+            <path d="M1 1h7v7H1zm1 1v5h5V2zm1 1h3v3H3zm18-2h7v7h-7zm1 1v5h5V2zm1 1h3v3h-3zM1 21h7v7H1zm1 1v5h5v-5zm1 1h3v3H3zm8-22h2v2h-2zm3 0h2v1h-2zm3 0h1v2h-1zm-5 2h1v2h-1zm2 1h3v1h-3zm-4 2h2v2h-2zm3 0h2v1h-2zm2 2h2v2h-2zm-4 1h1v2h-1zm-8 2h2v1H1zm3 0h3v1H4zm5 0h2v2H9zm4 0h3v1h-3zm4 0h2v2h-2zm3 0h2v1h-2zm3 0h3v2h-3zm2 2h2v2h-2zm-7 1h2v2h-2zm-5 1h3v2h-3zm-6 1h2v2H4zm-3 1h2v2H1zm14 0h2v3h-2zm4 0h3v1h-3zm4 0h2v2h-2zm-9 2h2v2h-2zm-7 1h3v1H8zm10 0h2v2h-2zm5 0h2v2h-2zm3 1h2v2h-2zm-11 2h3v2h-3zm4 0h2v1h-2zm-9 1h2v2H9zm13 1h2v2h-2zm-7 1h2v2h-2zm3 1h3v1h-3zm4 1h2v2h-2zm-9 1h2v2h-2zm3 1h2v1h-2zm5 0h3v2h-3z"></path>
+          </svg>
+        </div>
+        <div class="w-full flex items-center gap-2 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2">
+          <code id="sub-url-text" class="flex-1 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" dir="ltr">https://sub.sui-panel.ir/s/sina-zolfaghari-8x92k</code>
+          <button type="button" onclick="copyText(&#39;https://sub.sui-panel.ir/s/sina-zolfaghari-8x92k&#39;, &#39;لینک سابسکریپشن کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="copyText(&#39;https://sub.sui-panel.ir/s/sina-zolfaghari-8x92k&#39;, &#39;لینک سابسکریپشن کپی شد&#39;); closeSubModals();" class="w-full py-2.5 px-4 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg cursor-pointer">کپی لینک و بستن</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: لیست سرورها (5 Servers)                          -->
+  <!-- ========================================================= -->
+  <div id="modal-server-list" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4" hidden role="dialog" aria-modal="true" aria-labelledby="modal-servers-title">
+    <div class="sheet-animate w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-3.5 max-h-[751px] overflow-y-auto" data-stitch-vh="max-h-[751px]===max-h-[85vh]">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="modal-servers-title" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">لیست سرورهای فعال (5)</h3>
+        <button type="button" onclick="closeSubModals()" aria-label="بستن" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">سرور اصلی خارج (DE)</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">VLESS • Reality • 443</span>
+          </div>
+          <button type="button" onclick="copyText(&#39;vless://core-de@edge1.sui-panel.ir:443#DE-Core&#39;, &#39;کانفیگ سرور اصلی کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">سرور ایران ۱ (شاتل)</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">VLESS • WS • 8443</span>
+          </div>
+          <button type="button" onclick="copyText(&#39;vless://ir1-shatel@ir1.sui-panel.ir:8443#IR-Shatel&#39;, &#39;کانفیگ ایران ۱ کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">سرور ایران ۲ (رسپینا)</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">VLESS • gRPC • 2053</span>
+          </div>
+          <button type="button" onclick="copyText(&#39;vless://ir2-respina@ir2.sui-panel.ir:2053#IR-Respina&#39;, &#39;کانفیگ ایران ۲ کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">سرور ایران ۳ (پیشگامان)</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">Hysteria2 • UDP • 443</span>
+          </div>
+          <button type="button" onclick="copyText(&#39;hy2://ir3-pishgaman@ir3.sui-panel.ir:443#IR-Pishgaman&#39;, &#39;کانفیگ ایران ۳ کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">سرور پشتیبان (NL)</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">Trojan • TLS • 443</span>
+          </div>
+          <button type="button" onclick="copyText(&#39;trojan://nl-backup@nl.sui-panel.ir:443#NL-Backup&#39;, &#39;کانفیگ سرور پشتیبان کپی شد&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span>کپی</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="sub-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-light-on-surface dark:bg-dark-surface-container-high text-light-surface dark:text-dark-on-surface border border-light-outline-variant/20 dark:border-dark-outline-variant shadow-lg font-label text-label-lg flex items-center gap-2 transition-all duration-200 opacity-0 pointer-events-none">
+    <span class="material-symbols-outlined text-[17px] text-light-success dark:text-dark-success" aria-hidden="true">check_circle</span>
+    <span id="sub-toast-msg">انجام شد</span>
+  </div>
+
+  <script>
+    // Theme initialization & toggle
+    (function initTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      let saved = null;
+      try { saved = localStorage.getItem('sui-theme'); } catch (e) {}
+      if (saved === 'dark') {
+        root.classList.add('dark');
+        if (icon) icon.textContent = 'light_mode';
+      }
+      const btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const isDark = root.classList.toggle('dark');
+          if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          try { localStorage.setItem('sui-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+
+    // Segmented Tab Switching
+    function switchSubTab(tab) {
+      const overviewEl = document.getElementById('tab-overview');
+      const statusEl = document.getElementById('tab-status');
+      const btnOverview = document.getElementById('seg-btn-overview');
+      const btnStatus = document.getElementById('seg-btn-status');
+
+      const activeClasses = [
+        'bg-light-surface', 'dark:bg-dark-surface',
+        'text-light-primary', 'dark:text-dark-primary',
+        'border', 'border-light-outline-variant/60', 'dark:border-dark-outline-variant/60', 'shadow-sm'
+      ];
+      const inactiveClasses = [
+        'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant',
+        'hover:text-light-on-surface', 'dark:hover:text-dark-on-surface'
+      ];
+
+      if (tab === 'overview') {
+        overviewEl.hidden = false;
+        statusEl.hidden = true;
+        btnOverview.setAttribute('aria-pressed', 'true');
+        btnStatus.setAttribute('aria-pressed', 'false');
+        btnOverview.classList.add(...activeClasses);
+        btnOverview.classList.remove(...inactiveClasses);
+        btnStatus.classList.remove(...activeClasses);
+        btnStatus.classList.add(...inactiveClasses);
+      } else {
+        overviewEl.hidden = true;
+        statusEl.hidden = false;
+        btnOverview.setAttribute('aria-pressed', 'false');
+        btnStatus.setAttribute('aria-pressed', 'true');
+        btnStatus.classList.add(...activeClasses);
+        btnStatus.classList.remove(...inactiveClasses);
+        btnOverview.classList.remove(...activeClasses);
+        btnOverview.classList.add(...inactiveClasses);
+      }
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('sub-toast');
+      const text = document.getElementById('sub-toast-msg');
+      if (!el || !text) return;
+      text.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function copyText(value, message) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).catch(() => {});
+      }
+      showToast(message || 'کپی شد');
+    }
+
+    function copyAllConfigs() {
+      const all = [
+        'vless://core-de@edge1.sui-panel.ir:443#DE-Core',
+        'vless://ir1-shatel@ir1.sui-panel.ir:8443#IR-Shatel',
+        'vless://ir2-respina@ir2.sui-panel.ir:2053#IR-Respina',
+        'hy2://ir3-pishgaman@ir3.sui-panel.ir:443#IR-Pishgaman',
+        'trojan://nl-backup@nl.sui-panel.ir:443#NL-Backup'
+      ].join('\n');
+      copyText(all, 'تمام ۵ کانفیگ با موفقیت کپی شد');
+    }
+
+    // Bottom Sheet Modals
+    function openSubModal(which) {
+      closeSubModals();
+      const target = document.getElementById('modal-' + which);
+      if (target) target.hidden = false;
+    }
+
+    function closeSubModals() {
+      document.querySelectorAll('#modal-sub-link, #modal-server-list').forEach(el => {
+        el.hidden = true;
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSubModals();
+    });
+    document.querySelectorAll('#modal-sub-link, #modal-server-list').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSubModals();
+      });
+    });
+
+    // Dynamic Ping Re-test
+    function applyPingColor(badge, ms) {
+      badge.classList.remove(
+        'bg-light-success-container', 'dark:bg-dark-success-container', 'text-light-on-success-container', 'dark:text-dark-on-success-container',
+        'bg-light-warning-container', 'dark:bg-dark-warning-container', 'text-light-on-warning-container', 'dark:text-dark-on-warning-container',
+        'bg-light-error-container', 'dark:bg-dark-error-container', 'text-light-on-error-container', 'dark:text-dark-on-error-container'
+      );
+      if (ms < 150) {
+        badge.classList.add('bg-light-success-container', 'dark:bg-dark-success-container', 'text-light-on-success-container', 'dark:text-dark-on-success-container');
+      } else if (ms <= 250) {
+        badge.classList.add('bg-light-warning-container', 'dark:bg-dark-warning-container', 'text-light-on-warning-container', 'dark:text-dark-on-warning-container');
+      } else {
+        badge.classList.add('bg-light-error-container', 'dark:bg-dark-error-container', 'text-light-on-error-container', 'dark:text-dark-on-error-container');
+      }
+    }
+
+    function retestPing() {
+      const btn = document.getElementById('btn-retest-ping');
+      const icon = document.getElementById('retest-icon');
+      const label = document.getElementById('retest-label');
+      const badges = document.querySelectorAll('.ping-badge');
+      if (!btn || btn.disabled) return;
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin-slow');
+      label.textContent = 'در حال تست پینگ...';
+
+      setTimeout(() => {
+        const samples = [
+          Math.floor(115 + Math.random() * 80),
+          Math.floor(130 + Math.random() * 75),
+          Math.floor(240 + Math.random() * 140),
+          Math.floor(125 + Math.random() * 70)
+        ];
+        badges.forEach((badge, idx) => {
+          const val = samples[idx] || 180;
+          badge.textContent = val + ' ms';
+          badge.setAttribute('data-ping-ms', String(val));
+          applyPingColor(badge, val);
+        });
+        btn.disabled = false;
+        icon.classList.remove('animate-spin-slow');
+        label.textContent = 'تست مجدد پینگ از اینترنت من';
+        showToast('تست پینگ با موفقیت انجام شد');
+      }, 650);
+    }
+  </script>
+
+
+</body></html>

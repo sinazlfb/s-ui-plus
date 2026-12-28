@@ -1,6 +1,6 @@
-# Contributing to S-UI
+# Contributing to S-UI Plus
 
-Thank you for your interest in contributing to S-UI. This document explains how to set up a development environment, follow project conventions, and submit changes. Your contributions help make the **multi-inbound-per-user** approach and the rest of the project better for everyone.
+Thank you for your interest in contributing to S-UI Plus, a fork of [S-UI](https://github.com/alireza0/s-ui). This document explains how to set up a development environment, follow project conventions, and submit changes. The upstream conventions and tests still apply; the custom S-UI Plus work (nodes, backups/restore, aggregated subscriptions, subscription page and compact UI) follows the same rules. For upstream's own conventions, see the original repository.
 
 ## Table of Contents
 
@@ -25,20 +25,19 @@ Please be respectful and constructive when interacting with maintainers and othe
 
 ### Prerequisites
 
-- **Go**: 1.25 or later (see `go.mod` for the exact version).
-- **Git**: For cloning and submodules.
+- **Go**: 1.27.5 or later (see `go.mod` for the exact version).
+- **Git**: For cloning the repository.
 - **C compiler**: Required for CGO (e.g. `gcc`, `musl-dev` on Alpine).
-- **Node.js** (optional): Only if you plan to work on or rebuild the frontend. The repo can be run with pre-built frontend assets.
+- **Node.js**: Required to rebuild the frontend (Node 26 is used by the Docker build; a current LTS with npm works for local builds).
 
-### Clone and Submodules
+### Clone the Repository
 
 ```bash
-git clone https://github.com/alireza0/s-ui
-cd s-ui
-git submodule update --init --recursive
+git clone https://github.com/sinazlfb/s-ui-plus
+cd s-ui-plus
 ```
 
-The **frontend** lives in a submodule. If you only work on the backend, you can use the existing `web/html` contents or build the frontend once (see below).
+The **frontend** (including the compact S-UI Plus UI and its tests) lives in `frontend/` directly in this repository; there is no separate submodule to initialize.
 
 ### Backend-Only Development (quickest)
 
@@ -61,14 +60,16 @@ The **frontend** lives in a submodule. If you only work on the backend, you can 
 
 ### Full Stack (Backend + Frontend)
 
-1. **Frontend** (separate repo in submodule):
+1. **Frontend** (the `frontend/` directory in this repository):
 
    ```bash
    cd frontend
-   npm install
+   npm ci
    npm run build
    cd ..
    ```
+
+   Frontend checks: `npm run test` (vitest), `npm run lint` (eslint), and `npx vue-tsc --noEmit`.
 
 2. **Replace web assets and build backend**:
 
@@ -116,11 +117,10 @@ documents the per-platform deltas (Windows and Docker swap `with_musl` for `with
 ### Docker (optional)
 
 ```bash
-git clone https://github.com/alireza0/s-ui
-cd s-ui
-git submodule update --init --recursive
-docker build -t s-ui .
-# or: docker compose up -d
+git clone https://github.com/sinazlfb/s-ui-plus
+cd s-ui-plus
+docker build -t s-ui-plus .
+# or: docker compose up -d --build
 ```
 
 ---
@@ -224,7 +224,7 @@ go vet ./...
 
 ## Features That Need Help
 
-Community help is especially valuable in these areas. Check the [Issues](https://github.com/alireza0/s-ui/issues) for current tasks and ideas.
+Community help is especially valuable in these areas. Check the [Issues](https://github.com/sinazlfb/s-ui-plus/issues) for current tasks and ideas.
 
 ### High-Value Areas
 

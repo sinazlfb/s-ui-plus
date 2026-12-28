@@ -1,5 +1,5 @@
 [Unit]
-Description=s-ui Service
+Description=s-ui Service (S-UI Plus)
 After=network.target
 Wants=network.target
 

@@ -12,9 +12,12 @@ import (
 // OpenVPN, never produced a config sing-box would accept. Those endpoints carry
 // their own `tls` object in Options instead, written in sing-box's own names.
 type Endpoint struct {
-	Id   uint   `json:"id" form:"id" gorm:"primaryKey;autoIncrement"`
-	Type string `json:"type" form:"type"`
-	Tag  string `json:"tag" form:"tag" gorm:"unique"`
+	Id     uint   `json:"id" form:"id" gorm:"primaryKey;autoIncrement"`
+	Type   string `json:"type" form:"type"`
+	Tag    string `json:"tag" form:"tag" gorm:"unique"`
+	Enable bool   `json:"enable" form:"enable" gorm:"default:true"`
+	// EnableSet reports whether the decoded JSON gave the switch as a boolean.
+	EnableSet bool `json:"-" form:"-" gorm:"-"`
 
 	Options json.RawMessage `json:"-" form:"-"`
 	Ext     json.RawMessage `json:"ext" form:"ext"`
@@ -36,6 +39,16 @@ func (o *Endpoint) UnmarshalJSON(data []byte) error {
 	delete(raw, "type")
 	o.Tag, _ = raw["tag"].(string)
 	delete(raw, "tag")
+	// Absent means enabled when the endpoint is new, so callers that predate
+	// the switch keep working. On an edit it means the switch was not
+	// touched: EnableSet tells the save to keep the stored value.
+	o.Enable = true
+	o.EnableSet = false
+	if val, exists := raw["enable"].(bool); exists {
+		o.Enable = val
+		o.EnableSet = true
+	}
+	delete(raw, "enable")
 	// Dropped rather than stored: an older panel sent tls_id alongside the
 	// endpoint, and sing-box rejects the unknown key. `tls` is kept, since it
 	// is now the endpoint's own.

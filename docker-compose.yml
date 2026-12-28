@@ -1,9 +1,10 @@
 ---
 services:
   s-ui:
-    image: alireza7/s-ui
-    container_name: s-ui
-    hostname: "s-ui"
+    build: .
+    image: s-ui-plus
+    container_name: s-ui-plus
+    hostname: "s-ui-plus"
     volumes:
       - "./db:/app/db"
       - "./cert:/app/cert"

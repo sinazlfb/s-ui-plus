@@ -25,10 +25,11 @@ func (o *EndpointService) GetAll() (*[]map[string]interface{}, error) {
 	var data []map[string]interface{}
 	for _, endpoint := range endpoints {
 		epData := map[string]interface{}{
-			"id":   endpoint.Id,
-			"type": endpoint.Type,
-			"tag":  endpoint.Tag,
-			"ext":  endpoint.Ext,
+			"id":     endpoint.Id,
+			"type":   endpoint.Type,
+			"tag":    endpoint.Tag,
+			"enable": endpoint.Enable,
+			"ext":    endpoint.Ext,
 		}
 		if endpoint.Options != nil {
 			var restFields map[string]json.RawMessage
@@ -47,7 +48,7 @@ func (o *EndpointService) GetAll() (*[]map[string]interface{}, error) {
 func (o *EndpointService) GetAllConfig(db *gorm.DB) ([]json.RawMessage, error) {
 	var endpointsJson []json.RawMessage
 	var endpoints []*model.Endpoint
-	err := db.Model(model.Endpoint{}).Find(&endpoints).Error
+	err := db.Model(model.Endpoint{}).Where("enable = ?", true).Find(&endpoints).Error
 	if err != nil {
 		return nil, err
 	}
@@ -59,29 +60,6 @@ func (o *EndpointService) GetAllConfig(db *gorm.DB) ([]json.RawMessage, error) {
 		endpointsJson = append(endpointsJson, endpointJson)
 	}
 	return endpointsJson, nil
-}
-
-// heldByRoute reports whether the stored endpoint that an edit is about to
-// change is one the route holds as an object (see routeReferences). A running
-// core must not have such an endpoint swapped: whatever is registered under
-// the tag afterwards is a different object, while the route keeps asking the
-// one it resolved at start, which is closed by then. A closed endpoint prefers
-// no destination, so a preferred_by rule silently stops matching and its
-// traffic falls through to the rules below it. The edit is stored and the core
-// restarted instead, the same as when the route itself is changed.
-func (s *EndpointService) heldByRoute(tx *gorm.DB, data json.RawMessage) (bool, error) {
-	var endpoint model.Endpoint
-	err := endpoint.UnmarshalJSON(data)
-	if err != nil {
-		return false, err
-	}
-	var tag string
-	err = tx.Model(model.Endpoint{}).Select("tag").Where("id = ?", endpoint.Id).Find(&tag).Error
-	if err != nil || tag == "" {
-		return false, err
-	}
-	_, held, err := routeReferences(tx, tag)
-	return held, err
 }
 
 func (s *EndpointService) Save(tx *gorm.DB, act string, data json.RawMessage) error {
@@ -98,12 +76,20 @@ func (s *EndpointService) Save(tx *gorm.DB, act string, data json.RawMessage) er
 		if err != nil {
 			return err
 		}
-		var oldTag string
+		var old model.Endpoint
+		oldTag := ""
+		oldEnable := false
 		if act == "edit" {
 			// An edit needs its row: tx.Save would insert a deleted endpoint again
-			err = tx.Model(model.Endpoint{}).Select("tag").Where("id = ?", endpoint.Id).First(&oldTag).Error
+			err = tx.Model(model.Endpoint{}).Where("id = ?", endpoint.Id).First(&old).Error
 			if err != nil {
 				return err
+			}
+			oldTag = old.Tag
+			oldEnable = old.Enable
+			// An edit that says nothing about the switch keeps what is stored
+			if !endpoint.EnableSet {
+				endpoint.Enable = old.Enable
 			}
 			if oldTag != endpoint.Tag {
 				err = checkRouteReferences(tx, "endpoint", oldTag)
@@ -136,40 +122,55 @@ func (s *EndpointService) Save(tx *gorm.DB, act string, data json.RawMessage) er
 			}
 		}
 
-		held := false
+		held := false // see tagUse
 		if act == "edit" {
-			held, err = s.heldByRoute(tx, data)
+			_, use, err := useOfEdited(tx, model.Endpoint{}, data)
 			if err != nil {
 				return err
 			}
+			held = use.held
 		}
+		enable := endpoint.Enable
 
+		// The core is only called now: a rollback cannot close an endpoint
+		// again. A disabled endpoint lives in the database alone.
 		if corePtr.IsRunning() {
-			configData, err := endpoint.MarshalJSON()
-			if err != nil {
-				return err
-			}
-			if act == "edit" && !held {
+			if act == "edit" && !held && (oldEnable || oldTag != endpoint.Tag) {
 				err = corePtr.RemoveEndpoint(oldTag)
 				if err != nil && err != os.ErrInvalid {
 					return err
 				}
 			}
-			if held {
-				// Built and closed again, nothing more: the core is
-				// restarted by ConfigService.Save once the edit is stored
-				err = corePtr.CheckEndpoint(configData)
-			} else {
-				err = corePtr.AddEndpoint(configData)
-			}
-			if err != nil {
-				return err
+			if enable {
+				configData, err := endpoint.MarshalJSON()
+				if err != nil {
+					return err
+				}
+				if held {
+					// Built and closed again, nothing more: the core is
+					// restarted by ConfigService.Save once the edit is stored
+					err = corePtr.CheckEndpoint(configData)
+				} else {
+					err = corePtr.AddEndpoint(configData)
+				}
+				if err != nil {
+					return err
+				}
 			}
 		}
 
+		// Create skips a false bool for the column default and reads the
+		// default back into the struct, so the flag is kept and set after it
 		err = tx.Save(&endpoint).Error
 		if err != nil {
 			return err
+		}
+		if act == "new" && !enable {
+			endpoint.Enable = false
+			err = tx.Model(model.Endpoint{}).Where("id = ?", endpoint.Id).Update("enable", false).Error
+			if err != nil {
+				return err
+			}
 		}
 	case "del":
 		var tag string

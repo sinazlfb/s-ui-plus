@@ -77,6 +77,10 @@ func (a *APIHandler) postHandler(c *gin.Context) {
 		a.ApiService.Upgrade(c)
 	case "getCertPing":
 		a.ApiService.GetCertPing(c)
+	case "nodeTest":
+		a.ApiService.TestNode(c)
+	case "nodeRestore":
+		a.ApiService.RestoreNodeBackup(c)
 	default:
 		jsonMsg(c, "failed", common.NewError("unknown action: ", action))
 	}
@@ -90,7 +94,7 @@ func (a *APIHandler) getHandler(c *gin.Context) {
 		a.ApiService.Logout(c)
 	case "load":
 		a.ApiService.LoadData(c)
-	case "inbounds", "outbounds", "endpoints", "services", "tls", "clients", "config":
+	case "inbounds", "outbounds", "nodes", "endpoints", "services", "tls", "clients", "config", "rules", "dnsservers", "dnsrules":
 		err := a.ApiService.LoadPartialData(c, []string{action})
 		if err != nil {
 			jsonMsg(c, action, err)
@@ -132,6 +136,18 @@ func (a *APIHandler) getHandler(c *gin.Context) {
 			return
 		}
 		a.ApiService.GetCheckOutbound(c)
+	case "nodeStatus":
+		a.ApiService.GetNodeStatus(c)
+	case "nodeInbounds":
+		a.ApiService.GetNodeInbounds(c)
+	case "nodeClients":
+		a.ApiService.GetNodeClients(c)
+	case "nodeSubURI":
+		a.ApiService.GetNodeSubURI(c)
+	case "nodeBackup":
+		a.ApiService.GetNodeBackup(c)
+	case "nodeBackups":
+		a.ApiService.GetNodeBackups(c)
 	default:
 		jsonMsg(c, "failed", common.NewError("unknown action: ", action))
 	}

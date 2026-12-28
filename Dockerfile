@@ -47,7 +47,9 @@ RUN if [ "$TARGETARCH" = "arm" ]; then export GOARM=7; [ "$TARGETVARIANT" = "v6"
     go build -ldflags="$LDFLAGS" -tags "$TAGS" -o sui main.go
 
 FROM alpine:3
-LABEL org.opencontainers.image.authors="alireza7@gmail.com"
+LABEL org.opencontainers.image.authors="sinazlfb" \
+      org.opencontainers.image.source="https://github.com/sinazlfb/s-ui-plus" \
+      org.opencontainers.image.description="S-UI Plus, a fork of S-UI by alireza0"
 ENV TZ=Asia/Tehran
 WORKDIR /app
 RUN set -ex && apk upgrade --no-cache --scripts=no apk-tools && \

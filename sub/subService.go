@@ -24,10 +24,11 @@ func (s *SubService) GetSubs(subId string) (*string, []string, error) {
 }
 
 func (s *SubService) getSubs(subId string, transform func([]string) []string) (*string, []string, error) {
-	client, err := s.getClientBySubId(subId)
+	sub, err := resolveSubscription(subId)
 	if err != nil {
 		return nil, nil, err
 	}
+	client := sub.client
 
 	clientInfo := ""
 	subShowInfo, _ := s.SettingService.GetSubShowInfo()
@@ -35,11 +36,7 @@ func (s *SubService) getSubs(subId string, transform func([]string) []string) (*
 		clientInfo = s.getClientInfo(client)
 	}
 
-	links, err := dropDisabledLinks(client.Links)
-	if err != nil {
-		return nil, nil, err
-	}
-	linksArray := s.LinkService.GetLinks(&links, "all", clientInfo)
+	linksArray := s.LinkService.GetLinks(&sub.links, "all", clientInfo)
 	if transform != nil {
 		linksArray = transform(linksArray)
 	}
@@ -74,16 +71,6 @@ func dropDisabledLinks(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	}
 	return json.Marshal(kept)
-}
-
-func (j *SubService) getClientBySubId(subId string) (*model.Client, error) {
-	db := database.GetDB()
-	client := &model.Client{}
-	err := db.Model(model.Client{}).Where("enable = true and name = ?", subId).First(client).Error
-	if err != nil {
-		return nil, err
-	}
-	return client, nil
 }
 
 func (s *SubService) getClientHeaders(client *model.Client) []string {

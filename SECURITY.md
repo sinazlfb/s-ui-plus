@@ -4,21 +4,21 @@
 
 Security fixes go into the latest release only. Please update to the newest version before you report an issue.
 
-| Version         | Supported |
-| --------------- | --------- |
-| latest (1.6.x)  | ✅        |
-| older than 1.6  | ❌        |
+| Version               | Supported |
+| --------------------- | --------- |
+| latest (1.7.1 base + S-UI Plus updates) | ✅ |
+| older than 1.7.1      | ❌        |
 
 ## Reporting a vulnerability
 
 **Please do not report security vulnerabilities in public issues, discussions or pull requests.**
 
-Report them privately by email to **alireza7@gmail.com**, with `[s-ui security]` in the subject.
+This project is a fork of [S-UI](https://github.com/alireza0/s-ui). Upstream S-UI vulnerabilities can be reported privately by email to **alireza7@gmail.com**, with `[s-ui security]` in the subject. For issues specific to the S-UI Plus additions (nodes, node backup/restore, aggregated subscriptions, subscription page, custom UI), please contact the fork maintainer privately through GitHub ([sinazlfb](https://github.com/sinazlfb)).
 
 Please include:
 
 - the s-ui version (and how it is installed: script, Docker, or binary)
-- the affected component (admin panel, API / API v2, subscription server, or something else)
+- the affected component (admin panel, API / API v2, subscription server, nodes, backup/restore or something else)
 - steps to reproduce, or a proof of concept
 - the impact you see, and whether it needs a logged-in admin
 
@@ -30,7 +30,7 @@ Please include:
 
 ## Scope
 
-In scope: the s-ui panel, its API, the subscription server, and the installer and scripts in this repository, together with the [s-ui-frontend](https://github.com/alireza0/s-ui-frontend) submodule.
+In scope: the S-UI Plus panel, its API, the subscription server, the nodes and node backup/restore features, and the installer and scripts in this repository, together with the frontend in `frontend/`.
 
 Out of scope:
 

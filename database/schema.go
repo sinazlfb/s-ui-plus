@@ -27,12 +27,17 @@ func schema() []table {
 		{"tls", &model.Tls{}, copyRows[model.Tls]},
 		{"inbounds", &model.Inbound{}, copyRows[model.Inbound]},
 		{"outbounds", &model.Outbound{}, copyRows[model.Outbound]},
+		{"nodes", &model.Node{}, copyRows[model.Node]},
 		{"services", &model.Service{}, copyRows[model.Service]},
 		{"endpoints", &model.Endpoint{}, copyRows[model.Endpoint]},
+		{"route_rules", &model.RouteRule{}, copyRows[model.RouteRule]},
+		{"dns_servers", &model.DnsServer{}, copyRows[model.DnsServer]},
+		{"dns_rules", &model.DnsRule{}, copyRows[model.DnsRule]},
 		{"users", &model.User{}, copyRows[model.User]},
 		{"tokens", &model.Tokens{}, copyRows[model.Tokens]},
 		{"stats", &model.Stats{}, copyRows[model.Stats]},
 		{"clients", &model.Client{}, copyRows[model.Client]},
+		{"sub_prefs", &model.SubPref{}, copyRows[model.SubPref]},
 		{"changes", &model.Changes{}, copyRows[model.Changes]},
 		// Who is signed in to this panel right now is not configuration. A
 		// backup leaves it out, and a restore carries the live rows over

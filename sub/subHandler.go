@@ -2,7 +2,11 @@ package sub
 
 import (
 	"fmt"
+	"net"
+	"net/http"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/alireza0/s-ui/logger"
 	"github.com/alireza0/s-ui/service"
@@ -26,6 +30,8 @@ func NewSubHandler(g *gin.RouterGroup, customHeaders ...customHeader) {
 func (s *SubHandler) initRouter(g *gin.RouterGroup) {
 	g.GET("/:subid", s.subs)
 	g.HEAD("/:subid", s.subHeaders)
+	g.GET("/:subid/ping", s.subPagePing)
+	g.POST("/:subid/pref", s.subPagePref)
 }
 
 func (s *SubHandler) subs(c *gin.Context) {
@@ -37,6 +43,17 @@ func (s *SubHandler) subs(c *gin.Context) {
 	if !isFormat {
 		c.Writer.Header().Add("Vary", "User-Agent")
 		format = formatForUserAgent(c.Request.UserAgent())
+	}
+	// A browser opening the link asks for a page: it gets the subscription
+	// page when the operator turned that on, while the clients read their
+	// format as before. format=html asks for the page from anything.
+	showPage, pageErr := s.SettingService.GetSubPage()
+	if pageErr != nil {
+		logger.Error(pageErr)
+	}
+	if showPage && ((!isFormat && isBrowser(c.Request)) || (isFormat && format == "html")) {
+		s.subPage(c, subId)
+		return
 	}
 	switch {
 	case format == "json":
@@ -59,16 +76,154 @@ func (s *SubHandler) subs(c *gin.Context) {
 	c.String(200, *result)
 }
 
+// subPage answers a browser that opened the subscription link with the
+// subscription page: the client's traffic and expiry, the links to every
+// format, and the configs it carries.
+func (s *SubHandler) subPage(c *gin.Context, subId string) {
+	base, err := s.SettingService.GetFinalSubURI(requestHostname(c))
+	if err != nil {
+		logger.Error(err)
+		c.String(400, "Error!")
+		return
+	}
+	// The language chosen last time is used when the link does not ask for
+	// one; an explicit ?lang= is remembered for the next visit as well.
+	savedLang, _ := loadSubPref(subId)
+	explicitLang := ""
+	if q := c.Query("lang"); q == "fa" || q == "en" {
+		explicitLang = q
+	}
+	lang := explicitLang
+	if lang == "" {
+		lang = savedLang
+	}
+	if lang == "" {
+		lang = pageLang(c.Request)
+	}
+	page, headers, err := s.SubService.GetPage(subId, base, lang)
+	if err != nil || page == nil {
+		logger.Error(err)
+		c.String(400, "Error!")
+		return
+	}
+	if explicitLang != "" && explicitLang != savedLang {
+		if saveErr := saveSubPref(subId, explicitLang, ""); saveErr != nil {
+			logger.Error("unable to save the subscription page language: ", saveErr)
+		}
+	}
+	s.addHeaders(c, headers)
+	// A page is shown, not downloaded: the attachment header of the
+	// subscription would make the browser save the file instead.
+	c.Writer.Header().Del("Content-Disposition")
+	c.Header("Cache-Control", "no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	c.Header("Referrer-Policy", "no-referrer")
+	c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(*page))
+}
+
+// subPagePref remembers the theme or language chosen on the subscription page
+// for the user's next visit, on this browser or another one.
+func (s *SubHandler) subPagePref(c *gin.Context) {
+	showPage, err := s.SettingService.GetSubPage()
+	if err != nil {
+		logger.Error(err)
+	}
+	if !showPage {
+		c.String(http.StatusNotFound, "Error!")
+		return
+	}
+	var body struct {
+		Lang  string `json:"lang"`
+		Theme string `json:"theme"`
+	}
+	if err = c.ShouldBindJSON(&body); err != nil {
+		c.String(http.StatusBadRequest, "Error!")
+		return
+	}
+	if err = saveSubPref(c.Param("subid"), body.Lang, body.Theme); err != nil {
+		logger.Error("unable to save the subscription page preference: ", err)
+		c.String(http.StatusInternalServerError, "Error!")
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
+// pagePingTimeout is how long one server may take to accept the TCP
+// connection the subscription page's ping test opens.
+const pagePingTimeout = 1500 * time.Millisecond
+
+// subPagePing answers the subscription page's ping test: for every config
+// the page lists, whether a TCP connection from this server to the config's
+// server succeeds and how long it took. The configs are read in the same
+// order the page lists them.
+func (s *SubHandler) subPagePing(c *gin.Context) {
+	showPage, err := s.SettingService.GetSubPage()
+	if err != nil {
+		logger.Error(err)
+	}
+	if !showPage {
+		c.String(http.StatusNotFound, "Error!")
+		return
+	}
+	sub, err := resolveSubscription(c.Param("subid"))
+	if err != nil {
+		logger.Error(err)
+		c.String(400, "Error!")
+		return
+	}
+	// The page lists the configs through LinkService, so the ping does too,
+	// and both see them in the same order.
+	links := sub.links
+	uris := s.SubService.LinkService.GetLinks(&links, "all", "")
+	results := make([]pagePingResult, 0, len(uris))
+	targets := make([][2]string, 0, len(uris))
+	for _, uri := range uris {
+		uri = strings.TrimSpace(uri)
+		if uri == "" {
+			continue
+		}
+		host, port := pagePingEndpoint(uri)
+		targets = append(targets, [2]string{host, port})
+	}
+	results = make([]pagePingResult, len(targets))
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, 16)
+	for i, target := range targets {
+		host, port := target[0], target[1]
+		if host == "" || port == "" {
+			continue
+		}
+		wg.Add(1)
+		go func(i int, host, port string) {
+			defer wg.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			start := time.Now()
+			conn, dialErr := net.DialTimeout("tcp", net.JoinHostPort(host, port), pagePingTimeout)
+			if dialErr != nil {
+				return
+			}
+			elapsed := time.Since(start)
+			_ = conn.Close()
+			results[i] = pagePingResult{Ok: true, Ms: elapsed.Milliseconds()}
+		}(i, host, port)
+	}
+	wg.Wait()
+	c.Header("Cache-Control", "no-store")
+	c.JSON(http.StatusOK, gin.H{"pings": results})
+}
+
 func (s *SubHandler) subHeaders(c *gin.Context) {
 	subId := c.Param("subid")
-	client, err := s.SubService.getClientBySubId(subId)
+	sub, err := resolveSubscription(subId)
 	if err != nil {
 		logger.Error(err)
 		c.String(400, "Error!")
 		return
 	}
 
-	headers := s.SubService.getClientHeaders(client)
+	headers := s.SubService.getClientHeaders(sub.client)
 	s.addHeaders(c, headers)
 
 	c.Status(200)

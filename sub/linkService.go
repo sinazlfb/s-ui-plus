@@ -59,7 +59,7 @@ func (s *LinkService) GetLinks(linkJson *json.RawMessage, types string, clientIn
 		case "sub":
 			subLinks := util.GetExternalLink(link.Uri)
 			result = append(result, strings.Split(subLinks, "\n")...)
-		case "local":
+		case "local", nodeLinkType:
 			if types == "all" {
 				result = append(result, s.addClientInfo(link.Uri, clientInfo))
 			}
@@ -94,7 +94,7 @@ func (s *LinkService) getExternalOutbounds(linkJson *json.RawMessage, forClash b
 
 	for _, link := range links {
 		switch link.Type {
-		case "external":
+		case "external", nodeLinkType:
 			outbound, tag, err := parseOutbound(link.Uri, 0)
 			if err == nil && outbound != nil && len(tag) > 0 && nestsWithin(*outbound, maxOutboundDepth) {
 				outbounds = append(outbounds, *outbound)

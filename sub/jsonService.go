@@ -129,23 +129,11 @@ func nodeRemark(settings *service.SettingService, client *model.Client) string {
 }
 
 func (j *JsonService) getData(subId string) (*model.Client, []*model.Inbound, error) {
-	db := database.GetDB()
-	client := &model.Client{}
-	err := db.Model(model.Client{}).Where("enable = true and name = ?", subId).First(client).Error
+	sub, err := resolveSubscription(subId)
 	if err != nil {
 		return nil, nil, err
 	}
-	var clientInbounds []uint
-	err = json.Unmarshal(client.Inbounds, &clientInbounds)
-	if err != nil {
-		return nil, nil, err
-	}
-	var inbounds []*model.Inbound
-	err = db.Model(model.Inbound{}).Preload("Tls").Where("id in ? AND enable = ?", clientInbounds, true).Find(&inbounds).Error
-	if err != nil {
-		return nil, nil, err
-	}
-	return client, inbounds, nil
+	return sub.client, sub.inbounds, nil
 }
 
 // applyDefaultHost gives a ws or httpupgrade outbound the Host its link carries.
