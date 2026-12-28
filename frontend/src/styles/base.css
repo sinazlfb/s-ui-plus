@@ -1,0 +1,8 @@
+/* Declared first so the panel's own layer order is fixed before Vuetify's
+   layers load: the reset comes before Vuetify, the redesigned components and
+   utilities after it. */
+@layer tw-base, sui-base, vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, tw-components, tw-utilities, sui-components, vuetify-final;
+
+@layer tw-base {
+  @tailwind base;
+}

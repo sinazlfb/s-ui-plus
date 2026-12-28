@@ -1,0 +1,997 @@
+@import './fonts.css';
+
+@layer tw-components {
+  @tailwind components;
+}
+@layer tw-utilities {
+  @tailwind utilities;
+}
+
+/* The redesigned panel's own look, kept in its own layer above Vuetify's
+   component styles so the Vuetify pieces still in use (fields, dialogs,
+   menus) take the same colours, radii and type as the pages around them. */
+@layer sui-components {
+  :root {
+    --sui-primary: #2563EB;
+    --sui-on-primary: #FFFFFF;
+    --sui-primary-container: #EFF6FF;
+    --sui-on-primary-container: #1D4ED8;
+    --sui-secondary: #3B82F6;
+    --sui-background: #F8FAFC;
+    --sui-surface: #FFFFFF;
+    --sui-surface-low: #F8FAFC;
+    --sui-surface-container: #F1F5F9;
+    --sui-surface-high: #E2E8F0;
+    --sui-on-surface: #0F172A;
+    --sui-on-surface-variant: #475569;
+    --sui-outline: #94A3B8;
+    --sui-outline-variant: #E2E8F0;
+    --sui-field-bg: #F8FAFC;
+    --sui-success: #059669;
+    --sui-warning: #D97706;
+    --sui-error: #DC2626;
+    --sui-success-container: #ECFDF5;
+    --sui-on-success-container: #065F46;
+    --sui-warning-container: #FFFBEB;
+    --sui-on-warning-container: #92400E;
+    --sui-error-container: #FEF2F2;
+    --sui-on-error-container: #991B1B;
+    --sui-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    --sui-backdrop: rgba(15, 23, 42, 0.45);
+  }
+  html.dark {
+    --sui-primary: #60A5FA;
+    --sui-on-primary: #0B0F19;
+    --sui-primary-container: #1E3A8A;
+    --sui-on-primary-container: #DBEAFE;
+    --sui-secondary: #3B82F6;
+    --sui-background: #0B0F19;
+    --sui-surface: #1E293B;
+    --sui-surface-low: #0F172A;
+    --sui-surface-container: #1E293B;
+    --sui-surface-high: #273549;
+    --sui-on-surface: #F8FAFC;
+    --sui-on-surface-variant: #94A3B8;
+    --sui-outline: #64748B;
+    --sui-outline-variant: #334155;
+    --sui-field-bg: #0F172A;
+    --sui-success: #34D399;
+    --sui-warning: #FBBF24;
+    --sui-error: #F87171;
+    --sui-success-container: #064E3B;
+    --sui-on-success-container: #A7F3D0;
+    --sui-warning-container: #451A03;
+    --sui-on-warning-container: #FDE68A;
+    --sui-error-container: #450A0A;
+    --sui-on-error-container: #FECACA;
+    --sui-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --sui-backdrop: rgba(0, 0, 0, 0.55);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--sui-background);
+    color: var(--sui-on-surface);
+    font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ---------- Shared controls ----------
+     Every page draws its action buttons, icon buttons, filter pills and
+     search fields with these classes, so the same control is the same size
+     and shape on every page and in every modal. Colour stays on the
+     template (primary, outline, warning, danger) and only the structure
+     lives here. */
+  .sui-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 12px;
+    gap: 6px;
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .sui-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sui-btn:focus-visible,
+  .sui-icon-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-primary) 35%, transparent);
+  }
+  .sui-btn .material-symbols-outlined {
+    font-size: 16px;
+  }
+  .sui-btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .sui-btn-sm .material-symbols-outlined {
+    font-size: 15px;
+  }
+
+  .sui-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+    color: var(--sui-on-surface-variant);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .sui-icon-btn:hover:not(:disabled) {
+    color: var(--sui-primary);
+    border-color: var(--sui-primary);
+  }
+  .sui-icon-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sui-icon-btn .material-symbols-outlined {
+    font-size: 17px;
+  }
+  .sui-icon-btn-sm {
+    width: 28px;
+    height: 28px;
+  }
+  .sui-icon-btn-sm .material-symbols-outlined {
+    font-size: 15px;
+  }
+  .sui-icon-btn-soft {
+    background: var(--sui-surface-low);
+  }
+  .sui-icon-btn-soft-primary {
+    background: var(--sui-surface-low);
+    color: var(--sui-primary);
+  }
+  .sui-icon-btn-warning {
+    background: var(--sui-surface-low);
+    color: var(--sui-on-warning-container);
+  }
+  .sui-icon-btn-warning:hover:not(:disabled) {
+    color: var(--sui-warning);
+    border-color: var(--sui-warning);
+  }
+  .sui-icon-btn-soft-active {
+    color: var(--sui-primary);
+    border-color: var(--sui-primary);
+  }
+  .sui-icon-btn-error {
+    background: var(--sui-error-container);
+    border-color: transparent;
+    color: var(--sui-on-error-container);
+  }
+  .sui-icon-btn-error:hover:not(:disabled) {
+    color: var(--sui-on-error-container);
+    border-color: transparent;
+    opacity: 0.9;
+  }
+
+  .sui-menu {
+    position: absolute;
+    margin-top: 6px;
+    width: 12rem;
+    z-index: 30;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: var(--sui-shadow);
+  }
+  .sui-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sui-on-surface);
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .sui-menu-item:hover {
+    background: var(--sui-surface-container);
+  }
+  .sui-menu-item:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  html.dark .sui-menu-item:hover {
+    background: var(--sui-surface-high);
+  }
+  .sui-menu-item .material-symbols-outlined {
+    font-size: 15px;
+  }
+
+  .sui-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface-low);
+    color: var(--sui-on-surface-variant);
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .sui-pill:hover {
+    color: var(--sui-on-surface);
+  }
+  .sui-pill-active {
+    border-color: transparent;
+    background: var(--sui-primary-container);
+    color: var(--sui-on-primary-container);
+  }
+  .sui-pill-active:hover {
+    color: var(--sui-on-primary-container);
+  }
+
+  .sui-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+  }
+
+  .sui-search {
+    width: 100%;
+    height: 32px;
+    padding-block: 0;
+    padding-inline-start: 32px;
+    padding-inline-end: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface-low);
+    color: var(--sui-on-surface);
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .sui-search::placeholder {
+    color: var(--sui-on-surface-variant);
+  }
+  .sui-search:focus {
+    border-color: var(--sui-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-primary) 35%, transparent);
+  }
+
+  /* ---------- Vuetify shell ---------- */
+  .v-application {
+    background: transparent !important;
+    color: var(--sui-on-surface) !important;
+    font-family: inherit !important;
+  }
+  .v-application__wrap {
+    min-height: 100vh;
+  }
+  .v-overlay__scrim {
+    background: var(--sui-backdrop) !important;
+    opacity: 1 !important;
+  }
+  .v-container {
+    padding: 16px !important;
+  }
+
+  /* ---------- Fields ---------- */
+  .v-input .v-field {
+    border-radius: 12px !important;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .v-field--variant-outlined {
+    background: var(--sui-field-bg) !important;
+    --v-field-padding-start: 12px !important;
+    --v-field-padding-end: 12px !important;
+  }
+  /* The redesign puts a field's label above its box and leaves the outline
+     whole. Vuetify floats the label onto a gap in the outline instead, so
+     the gap goes and the label moves above the box, into the margin the
+     field keeps for it. */
+  .v-field--variant-outlined:has(.v-field-label) {
+    margin-top: 22px;
+  }
+  .v-field--variant-outlined .v-field__outline__notch {
+    display: none !important;
+  }
+  .v-field--variant-outlined .v-field__outline__start,
+  .v-field--variant-outlined .v-field__outline__notch::before,
+  .v-field--variant-outlined .v-field__outline__notch::after,
+  .v-field--variant-outlined .v-field__outline__end {
+    border-color: var(--sui-outline-variant) !important;
+    --v-field-border-opacity: 1;
+  }
+  .v-field.v-field--focused .v-field__outline__start,
+  .v-field.v-field--focused .v-field__outline__notch::before,
+  .v-field.v-field--focused .v-field__outline__notch::after,
+  .v-field.v-field--focused .v-field__outline__end {
+    border-color: var(--sui-primary) !important;
+  }
+  .v-field.v-field--error .v-field__outline__start,
+  .v-field.v-field--error .v-field__outline__notch::before,
+  .v-field.v-field--error .v-field__outline__notch::after,
+  .v-field.v-field--error .v-field__outline__end {
+    border-color: var(--sui-error) !important;
+  }
+  .v-label.v-field-label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--sui-on-surface-variant) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: absolute !important;
+    inset-inline-start: 0 !important;
+    top: -22px !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .v-field--focused .v-label.v-field-label {
+    color: var(--sui-primary) !important;
+  }
+  .v-field--error .v-label.v-field-label {
+    color: var(--sui-error) !important;
+  }
+  .v-field--variant-outlined .v-label.v-field-label--floating {
+    display: none !important;
+  }
+  .v-field__input {
+    color: var(--sui-on-surface) !important;
+    min-height: 40px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .v-field__input::placeholder {
+    color: var(--sui-outline) !important;
+    opacity: 1 !important;
+  }
+  .v-field__append-inner,
+  .v-field__prepend-inner {
+    color: var(--sui-on-surface-variant);
+    align-self: center;
+    padding-top: 0;
+  }
+  .v-field__clearable,
+  .v-input__details .v-icon {
+    color: var(--sui-on-surface-variant);
+  }
+  .v-messages {
+    color: var(--sui-on-surface-variant) !important;
+    font-size: 12px;
+    --v-messages-color: var(--sui-on-surface-variant);
+  }
+  .v-field--error .v-messages {
+    color: var(--sui-error) !important;
+  }
+  .v-selection-control .v-label {
+    font-size: 13px;
+    color: var(--sui-on-surface);
+    opacity: 1;
+  }
+  .v-selection-control__input > .v-icon {
+    color: var(--sui-on-surface-variant);
+  }
+  .v-switch .v-selection-control__track {
+    opacity: 1;
+  }
+
+  /* ---------- Buttons (the static template's shapes) ---------- */
+  .v-btn {
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+  }
+  .v-btn:not(.v-btn--icon) {
+    height: 32px !important;
+    min-width: 0 !important;
+    padding: 0 12px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    gap: 6px;
+  }
+  .v-btn.v-btn--size-small:not(.v-btn--icon) {
+    height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+  }
+  .v-btn--icon {
+    border-radius: 12px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .v-btn.v-btn--variant-outlined {
+    background: var(--sui-surface) !important;
+    border-color: var(--sui-outline-variant) !important;
+    color: var(--sui-on-surface) !important;
+    opacity: 1 !important;
+  }
+  .v-btn.v-btn--variant-outlined:hover {
+    border-color: var(--sui-primary) !important;
+    color: var(--sui-primary) !important;
+  }
+  .v-btn.v-btn--variant-tonal {
+    background: var(--sui-primary-container) !important;
+    color: var(--sui-on-primary-container) !important;
+  }
+  .v-btn.v-btn--variant-tonal:hover {
+    opacity: 0.9;
+  }
+  .v-btn.v-btn--variant-text,
+  .v-btn.v-btn--variant-plain {
+    background: transparent !important;
+    color: var(--sui-on-surface) !important;
+  }
+  .v-btn.v-btn--variant-text:hover {
+    background: var(--sui-surface-container) !important;
+  }
+  /* ---------- Radio buttons and single-choice button groups ---------- */
+  .sui-radio {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--sui-outline);
+    background: var(--sui-surface);
+    cursor: pointer;
+    flex: none;
+    position: relative;
+    transition: border-color 150ms ease;
+  }
+  .sui-radio:checked {
+    border-color: var(--sui-primary);
+  }
+  .sui-radio:checked::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 999px;
+    background: var(--sui-primary);
+  }
+  .sui-radio:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-primary) 35%, transparent);
+  }
+  .v-btn-toggle {
+    display: inline-flex;
+    gap: 4px !important;
+    padding: 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--sui-outline-variant) !important;
+    background: var(--sui-surface-low) !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .v-btn-toggle > .v-btn {
+    height: 32px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: var(--sui-on-surface-variant) !important;
+    font-size: 12px !important;
+    min-width: 0 !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+  }
+  .v-btn-toggle > .v-btn.v-btn--active {
+    background: var(--sui-surface) !important;
+    color: var(--sui-primary) !important;
+    border-color: var(--sui-outline-variant) !important;
+  }
+  .v-btn-toggle > .v-btn.v-btn--active > .v-btn__overlay {
+    opacity: 0 !important;
+  }
+  .v-btn-toggle > .v-btn:not(.v-btn--active):hover {
+    color: var(--sui-on-surface) !important;
+    background: var(--sui-surface-container) !important;
+  }
+
+  /* ---------- Cards and dialogs ---------- */
+  .v-card {
+    border-radius: 16px;
+    background: var(--sui-surface);
+    color: var(--sui-on-surface);
+  }
+  .v-card--variant-outlined {
+    border-color: var(--sui-outline-variant) !important;
+  }
+  .v-card__title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .v-overlay__content > .v-card {
+    border-radius: 20px;
+    border: 1px solid var(--sui-outline-variant);
+    box-shadow: var(--sui-shadow);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--sui-surface);
+  }
+  .v-overlay__content > .v-card > .v-card-title {
+    padding: 16px 20px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--sui-outline-variant);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v-overlay__content > .v-card > .v-card-text {
+    padding: 16px 20px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+  .v-overlay__content > .v-card > .v-card-actions {
+    padding: 12px 20px;
+    border-top: 1px solid var(--sui-outline-variant);
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .v-overlay__content > .v-card > .v-divider {
+    display: none;
+  }
+  .v-dialog > .v-overlay__content {
+    margin: 16px;
+  }
+  .v-overlay__content > .v-card .v-card-subtitle {
+    color: var(--sui-on-surface-variant);
+    opacity: 1;
+    font-size: 12px;
+  }
+  .v-menu .v-overlay__content > .v-list {
+    border-radius: 16px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+    color: var(--sui-on-surface);
+    padding: 6px;
+    box-shadow: var(--sui-shadow);
+  }
+  .v-list {
+    background: transparent;
+    color: var(--sui-on-surface);
+  }
+  .v-list-item {
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--sui-on-surface);
+  }
+  .v-list-item--active {
+    color: var(--sui-primary) !important;
+  }
+  .v-list-item-title {
+    font-size: 13px;
+  }
+
+  /* ---------- Tables ---------- */
+  .v-table {
+    background: transparent !important;
+    color: var(--sui-on-surface) !important;
+    font-size: 13px;
+  }
+  .v-table .v-table__wrapper > table > thead > tr > th,
+  .v-table__wrapper > table > thead > tr > th {
+    color: var(--sui-on-surface-variant) !important;
+    font-weight: 500 !important;
+    font-size: 12px;
+    border-bottom: 1px solid var(--sui-outline-variant) !important;
+    height: 44px;
+  }
+  .v-table__wrapper > table > tbody > tr > td {
+    border-bottom: 1px solid var(--sui-outline-variant) !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .v-table__wrapper > table > tbody > tr:hover > td {
+    background: var(--sui-surface-low);
+  }
+  .v-data-table__td,
+  .v-data-table__th {
+    padding-inline-start: 12px !important;
+    padding-inline-end: 12px !important;
+  }
+  .v-data-table-header__content {
+    color: var(--sui-on-surface-variant);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .v-data-table__tr--clickable:hover {
+    background: var(--sui-surface-low) !important;
+  }
+
+  /* ---------- Chips ---------- */
+  .v-chip {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .v-alert {
+    border-radius: 16px;
+    font-size: 13px;
+  }
+  .v-alert__title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .v-divider {
+    border-color: var(--sui-outline-variant) !important;
+    opacity: 1 !important;
+  }
+  .v-progress-circular {
+    color: var(--sui-primary);
+  }
+
+  /* ---------- Page building blocks of the redesign ---------- */
+  /* The slide-over sidebar sits off-canvas on small screens only: on the
+     desktop it stays at the edge of the page. */
+  @media (max-width: 1023.98px) {
+    .sui-sidebar-closed { transform: translateX(-100%); }
+    [dir="rtl"] .sui-sidebar-closed { transform: translateX(100%); }
+  }
+  @keyframes suiSheetUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sheet-animate {
+    animation: suiSheetUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sui-view-enter {
+    animation: suiViewIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes suiViewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Vuetify pieces the redesigned pages still use ---------- */
+  /* A floating outline label rides on the field's top border, so rows keep
+     room above each field for it to sit in without touching the row above. */
+  .v-row {
+    row-gap: 18px;
+  }
+  /* A window (the tab pages) clips at its edge, and a modal body that pads
+     itself inline in the page clips at its own: the first row's labels need
+     that room made for them. */
+  .v-window {
+    padding-top: 10px;
+  }
+  .v-overlay__content > .v-card > .v-card-text > .v-container {
+    padding-top: 10px !important;
+  }
+  .v-card {
+    box-shadow: none !important;
+  }
+  .v-card--variant-elevated,
+  .v-card--variant-outlined,
+  .v-card--variant-flat {
+    border: 1px solid var(--sui-outline-variant);
+  }
+  .v-tabs .v-slide-group__content {
+    gap: 4px;
+  }
+  .v-tab.v-btn {
+    border-radius: 12px !important;
+    border: 1px solid transparent;
+    min-width: 0;
+    padding: 0 14px;
+    height: 38px;
+    letter-spacing: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sui-on-surface-variant) !important;
+  }
+  .v-tab.v-btn.v-tab--selected {
+    background: var(--sui-primary-container) !important;
+    border-color: var(--sui-outline-variant);
+    color: var(--sui-on-primary-container) !important;
+  }
+  .v-tab__slider {
+    display: none !important;
+  }
+  .v-col.v-card-subtitle {
+    color: var(--sui-on-surface);
+    opacity: 1;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    padding-bottom: 8px;
+  }
+  .v-alert.v-alert--variant-tonal {
+    background: var(--sui-primary-container) !important;
+    color: var(--sui-on-primary-container) !important;
+    border: 1px solid var(--sui-outline-variant);
+  }
+  .v-alert.v-alert--variant-tonal.text-warning {
+    background: color-mix(in srgb, var(--sui-warning) 16%, var(--sui-surface)) !important;
+    color: var(--sui-warning) !important;
+    border-color: color-mix(in srgb, var(--sui-warning) 35%, var(--sui-outline-variant));
+  }
+  .v-alert.v-alert--variant-tonal.text-error {
+    background: color-mix(in srgb, var(--sui-error) 14%, var(--sui-surface)) !important;
+    color: var(--sui-error) !important;
+    border-color: color-mix(in srgb, var(--sui-error) 35%, var(--sui-outline-variant));
+  }
+  .v-alert.v-alert--variant-tonal.text-success {
+    background: color-mix(in srgb, var(--sui-success) 14%, var(--sui-surface)) !important;
+    color: var(--sui-success) !important;
+    border-color: color-mix(in srgb, var(--sui-success) 35%, var(--sui-outline-variant));
+  }
+
+  /* ---------- Selects (the static template's own chevron) ---------- */
+  /* A plain select otherwise draws the browser's own control; the design
+     swaps it for its single chevron on the side the writing ends. */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 1.2em 1.2em;
+    cursor: pointer;
+  }
+  html.dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  }
+  html[dir="rtl"] select:not([dir="ltr"]) {
+    background-position: left 0.65rem center;
+    padding-left: 2.25rem !important;
+    padding-right: 0.75rem !important;
+  }
+  select[dir="ltr"],
+  [dir="ltr"] select {
+    background-position: right 0.65rem center;
+    padding-right: 2.25rem !important;
+    padding-left: 0.75rem !important;
+  }
+
+  /* ---------- Design fields inside modal sections ---------- */
+  .sui-field-label {
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--sui-on-surface-variant);
+  }
+  .sui-field {
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+    color: var(--sui-on-surface);
+    font-family: 'Source Code Pro', 'Vazirmatn', monospace;
+    font-size: 13px;
+    line-height: 18px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 150ms ease;
+  }
+  .sui-field::placeholder {
+    color: var(--sui-outline);
+  }
+  .sui-field:focus {
+    border-color: var(--sui-primary);
+  }
+  .sui-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1.5px solid var(--sui-outline);
+    background: var(--sui-surface);
+    cursor: pointer;
+    flex: none;
+    position: relative;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .sui-checkbox:checked {
+    background: var(--sui-primary);
+    border-color: var(--sui-primary);
+  }
+  .sui-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--sui-on-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sui-checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-primary) 35%, transparent);
+  }
+  .sui-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--sui-outline-variant);
+    background: var(--sui-surface);
+  }
+  /* On an accordion card the field sits on the white card itself, so it takes
+     the softer surface the static pages draw it with. */
+  .sui-field-soft {
+    background: var(--sui-surface-low);
+  }
+
+  /* ---------- Notifications (the design's floating toast) ---------- */
+  .sui-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(92vw, 480px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--sui-on-surface);
+    color: var(--sui-surface);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  html.dark .sui-toast {
+    background: var(--sui-surface-high);
+    color: var(--sui-on-surface);
+    border: 1px solid var(--sui-outline-variant);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .sui-toast-icon {
+    flex: none;
+    font-size: 18px;
+    line-height: 1;
+    color: #60A5FA;
+  }
+  .sui-toast[data-type="success"] .sui-toast-icon,
+  .sui-toast[data-type="promise-resolve"] .sui-toast-icon {
+    color: #34D399;
+  }
+  .sui-toast[data-type="error"] .sui-toast-icon,
+  .sui-toast[data-type="promise-reject"] .sui-toast-icon {
+    color: #F87171;
+  }
+  .sui-toast[data-type="warning"] .sui-toast-icon {
+    color: #FBBF24;
+  }
+  .sui-toast-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sui-toast-title {
+    font-weight: 600;
+  }
+  .sui-toast-message {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  /* ---------- The shared modal sheet (ModalShell.vue) ---------- */
+  /* Modals that still place Vuetify fields inside the redesigned sheet keep
+     the same field height, switch track and footer buttons as the pages. */
+  /* A column of fields inside the scrolling body must not be squeezed by the
+     sheet's max height: the body scrolls instead. */
+  .sui-modal-body > * {
+    flex-shrink: 0;
+  }
+  .sui-modal-body .v-alert {
+    flex: 0 0 auto;
+  }
+  .sui-modal-body .v-container {
+    padding: 0 !important;
+  }
+  .sui-modal-body .v-switch .v-switch__track {
+    opacity: 1 !important;
+    background-color: var(--sui-outline-variant) !important;
+  }
+  .sui-modal-body .v-selection-control--dirty .v-switch__track {
+    background-color: var(--sui-primary) !important;
+  }
+  .sui-modal-header .v-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    color: var(--sui-primary) !important;
+  }
+  .sui-modal-header .v-icon:hover {
+    background: var(--sui-primary-container);
+  }
+  .sui-modal-header .v-chip {
+    font-family: 'Source Code Pro', 'Vazirmatn', monospace;
+    font-size: 12px;
+  }
+  .sui-modal-footer .v-btn {
+    height: 32px !important;
+    min-width: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 12px !important;
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+  }
+  .sui-modal-footer .v-btn--icon {
+    width: 32px;
+    padding: 0 !important;
+  }
+  .sui-modal-footer .v-btn.v-btn--variant-outlined {
+    background: var(--sui-surface) !important;
+    border: 1px solid var(--sui-outline-variant) !important;
+    color: var(--sui-on-surface) !important;
+    opacity: 1 !important;
+  }
+  .sui-modal-footer .v-btn.v-btn--variant-tonal {
+    background: var(--sui-primary) !important;
+    color: var(--sui-on-primary) !important;
+  }
+  .sui-modal-footer .v-btn.v-btn--variant-text {
+    background: transparent !important;
+    color: var(--sui-on-surface-variant) !important;
+    padding: 0 12px !important;
+  }
+}
