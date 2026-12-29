@@ -1,6 +1,6 @@
 <div align="center">
 
-🌍 **[English](README.md)** · **فارسی** · ✨ **[صفحه وب فارسی با فونت وزیر](https://sinazlfb.github.io/s-ui-plus/fa/)**
+🌍 [English](README.md) · ✨ [صفحه وب فارسی با فونت وزیر](https://sinazlfb.github.io/s-ui-plus/fa/)
 
 </div>
 
@@ -13,8 +13,6 @@
 [![License](https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true)](https://www.gnu.org/licenses/gpl-3.0.en.html)
 [![Based on S-UI](https://img.shields.io/badge/based%20on-S--UI%20v1.7.2-blue)](https://github.com/alireza0/s-ui)
 [![Fork](https://img.shields.io/badge/github-sinazlfb%2Fs--ui--plus-lightgrey)](https://github.com/sinazlfb/s-ui-plus)
-
-> ✨ **نسخه وب این صفحه با فونت وزیر و طراحی راست‌چین:** [sinazlfb.github.io/s-ui-plus/fa](https://sinazlfb.github.io/s-ui-plus/fa/)
 
 > **سلب مسئولیت:** این پروژه فقط برای یادگیری و ارتباطات شخصی است؛ لطفاً از آن برای مقاصد غیرقانونی یا محیط production استفاده نکنید.
 

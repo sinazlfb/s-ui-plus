@@ -1,12 +1,6 @@
-<div align="center">
-
-🌍 **Language / زبان:** **English** · **[فارسی — کلیک کنید](https://sinazlfb.github.io/s-ui-plus/fa/)** · [فارسی (README.fa.md)](README.fa.md)
-
-</div>
-
 <div dir="rtl" align="center">
 
-🇮🇷 **کاربران فارسی‌زبان:** برای مشاهده صفحه فارسی روی [این لینک](https://sinazlfb.github.io/s-ui-plus/fa/) کلیک کنید — صفحه فارسی راست‌چین با فونت وزیر. نسخه متنی در گیت‌هاب: [README.fa.md](README.fa.md).
+🇮🇷 برای مشاهده صفحه فارسی روی [این لینک](https://sinazlfb.github.io/s-ui-plus/fa/) کلیک کنید.
 
 </div>
 
