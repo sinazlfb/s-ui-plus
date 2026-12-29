@@ -1,3 +1,15 @@
+<div align="center">
+
+🌍 **Language / زبان:** **English** · **[فارسی — کلیک کنید](https://sinazlfb.github.io/s-ui-plus/fa/)** · [فارسی (README.fa.md)](README.fa.md)
+
+</div>
+
+<div dir="rtl" align="center">
+
+🇮🇷 **کاربران فارسی‌زبان:** برای مشاهده صفحه فارسی روی [این لینک](https://sinazlfb.github.io/s-ui-plus/fa/) کلیک کنید — صفحه فارسی راست‌چین با فونت وزیر. نسخه متنی در گیت‌هاب: [README.fa.md](README.fa.md).
+
+</div>
+
 # S-UI Plus
 
 **A personalized fork of S-UI — multi-node management, node backup & restore, aggregated subscriptions, and a compact Tailwind UI, built on SagerNet/Sing-Box.**
@@ -10,35 +22,6 @@
 
 > **Credit & license:** S-UI Plus is a fork of [S-UI](https://github.com/alireza0/s-ui) by [alireza0](https://github.com/alireza0), itself built on [SagerNet/sing-box](https://github.com/SagerNet/sing-box). All upstream features and credit remain; the project is released under the [GPLv3](LICENSE). This fork is maintained at **[sinazlfb/s-ui-plus](https://github.com/sinazlfb/s-ui-plus)**.
 
-## معرفی کوتاه (فارسی)
-
-**S-UI Plus** یک فورک شخصی‌سازی‌شده از پنل **S-UI** است که روی نسخه پایه `v1.7.2` ساخته شده و امکانات زیر را به آن اضافه می‌کند:
-
-- **مدیریت چند سرور (Nodes):** اتصال سرورهای دیگر S-UI از طریق API توکن، مشاهده وضعیت آنلاین/آفلاین و منابع (CPU، RAM، پینگ)، ساخت و ویرایش inbound و client روی نودها، و مدیریت TLS آن‌ها.
-- **پشتیبان‌گیری و بازگردانی نودها:** دریافت بکاپ دیتابیس هر نود یا همه نودها به صورت ZIP و بازگردانی بکاپ روی یک سرور جدید با به‌روزرسانی خودکار آدرس/پورت/basePath و تزریق توکن API.
-- **اشتراک تجمیعی (Aggregated Subscription):** یک لینک اشتراک برای هر کاربر که کانفیگ‌های سرور اصلی و همه نودهایی که کاربر روی آن‌ها وجود دارد را یکجا ارائه می‌دهد؛ ترافیک نمایش‌داده‌شده مجموع ترافیک سرور اصلی و نودهاست.
-- **صفحه اشتراک شخصی‌سازی‌شده:** صفحه وب اشتراک با دو زبان فارسی/انگلیسی و تم روشن/تاریک (ذخیره‌شده برای هر کاربر)، QR Code و نمایش وضعیت سرورها.
-- **رابط کاربری فشرده بازطراحی‌شده:** پنل با Tailwind CSS بازطراحی شده (مودال‌های فشرده، فرم‌های جمع‌وجور، تم روشن/تاریک، اعداد فارسی و تاریخ شمسی) و برندینگ آن به S-UI Plus تغییر کرده است.
-- **بهبود قوانین مسیریابی و DNS:** فعال/غیرفعال کردن قوانین بدون حذف آن‌ها، حفظ ترتیب، و پشتیبانی از گزینه‌های جدید sing-box (TLS Fragment/Spoof، Resolve، Optimistic DNS Cache، BBR و Hop Interval در Hysteria2، SSH/Taildrop در Tailscale و ویرایشگر JSON در فرم‌ها).
-- **فرانت‌اند داخل مخزن:** پوشه `frontend/` حالا بخشی از همین مخزن است و نیازی به submodule جداگانه ندارد.
-- **ترتیب اینبندها با درگ اند دراپ:** جابه‌جایی اینبندها با کشیدن و رها کردن (یا دکمه‌های بالا/پایین) در صفحه اینبندها؛ ترتیب ذخیره می‌شود و ترتیب کانفیگ‌ها در لینک‌ها، JSON، Clash و صفحه اشتراک کلاینت‌ها بر اساس همان ترتیب خواهد بود.
-- **بروزرسانی از همین فورک:** اعلان نسخه جدید و نصب آپدیت از Releaseهای همین مخزن (`sinazlfb/s-ui-plus`) انجام می‌شود، نه مخزن اصلی S-UI.
-
-نصب سریع (لینوکس/مک):
-
-```bash
-bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/main/install.sh)
-```
-
-ساخت از سورس:
-
-```bash
-git clone https://github.com/sinazlfb/s-ui-plus.git
-cd s-ui-plus
-./build.sh
-./sui
-```
-
 ## What is S-UI Plus?
 
 S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.2** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.2.2` for this S-UI Plus release on top of upstream `1.7.2`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
@@ -47,13 +30,13 @@ S-UI Plus keeps the full S-UI feature set and adds the features this deployment 
 
 Screenshots of the S-UI Plus compact UI running locally (light theme, English and Persian):
 
-| Dashboard (English) | Dashboard (فارسی) |
+| Dashboard (English) | Dashboard (Persian) |
 | --- | --- |
-| ![Dashboard in English](media/dashboard-english-light.jpg) | ![داشبورد فارسی](media/dashboard-persian-light.jpg) |
+| ![Dashboard in English](media/dashboard-english-light.jpg) | ![Persian dashboard](media/dashboard-persian-light.jpg) |
 
-| Nodes (English) | Nodes (فارسی) |
+| Nodes (English) | Nodes (Persian) |
 | --- | --- |
-| ![Nodes page in English](media/nodes-english-light.jpg) | ![صفحه نودها فارسی](media/nodes-persian-light.jpg) |
+| ![Nodes page in English](media/nodes-english-light.jpg) | ![Persian nodes page](media/nodes-persian-light.jpg) |
 
 ## S-UI Plus additions
 
