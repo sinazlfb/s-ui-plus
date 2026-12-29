@@ -3,7 +3,7 @@
 **A personalized fork of S-UI — multi-node management, node backup & restore, aggregated subscriptions, and a compact Tailwind UI, built on SagerNet/Sing-Box.**
 
 [![License](https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true)](https://www.gnu.org/licenses/gpl-3.0.en.html)
-[![Based on S-UI](https://img.shields.io/badge/based%20on-S--UI%20v1.7.1-blue)](https://github.com/alireza0/s-ui)
+[![Based on S-UI](https://img.shields.io/badge/based%20on-S--UI%20v1.7.2-blue)](https://github.com/alireza0/s-ui)
 [![Fork](https://img.shields.io/badge/github-sinazlfb%2Fs--ui--plus-lightgrey)](https://github.com/sinazlfb/s-ui-plus)
 
 > **Disclaimer:** This project is only for personal learning and communication, please do not use it for illegal purposes, please do not use it in a production environment.
@@ -12,7 +12,7 @@
 
 ## معرفی کوتاه (فارسی)
 
-**S-UI Plus** یک فورک شخصی‌سازی‌شده از پنل **S-UI** است که روی نسخه پایه `v1.7.1` ساخته شده و امکانات زیر را به آن اضافه می‌کند:
+**S-UI Plus** یک فورک شخصی‌سازی‌شده از پنل **S-UI** است که روی نسخه پایه `v1.7.2` ساخته شده و امکانات زیر را به آن اضافه می‌کند:
 
 - **مدیریت چند سرور (Nodes):** اتصال سرورهای دیگر S-UI از طریق API توکن، مشاهده وضعیت آنلاین/آفلاین و منابع (CPU، RAM، پینگ)، ساخت و ویرایش inbound و client روی نودها، و مدیریت TLS آن‌ها.
 - **پشتیبان‌گیری و بازگردانی نودها:** دریافت بکاپ دیتابیس هر نود یا همه نودها به صورت ZIP و بازگردانی بکاپ روی یک سرور جدید با به‌روزرسانی خودکار آدرس/پورت/basePath و تزریق توکن API.
@@ -40,7 +40,7 @@ cd s-ui-plus
 
 ## What is S-UI Plus?
 
-S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.1** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.1.1` for this first S-UI Plus release on top of upstream `1.7.1`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
+S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.2** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.2.1` for this S-UI Plus release on top of upstream `1.7.2`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
 
 ## Screenshots
 
@@ -88,7 +88,7 @@ Screenshots of the S-UI Plus compact UI running locally (light theme, English an
 - Hysteria/Hysteria2: BBR profile, Chrome fingerprint parroting toggle and max hop interval with conflict checks.
 - Tailscale: advertise tags, listen port, SSH server restrictions, Taildrop directory and exit-node conflict warning, plus separate advertise exit-node option.
 - JSON editor available in object forms (inbounds, outbounds, endpoints, services, DNS servers, DNS rules and route rules).
-- Includes the upstream `v1.7.1` features and the upstream `main` fixes ported into the custom UI (Hysteria2 `hop_interval_max` output fix, JSON numeric fixes, upstream rule tests).
+- Includes the upstream `v1.7.2` changes: sing-box `v1.14.12` and dependency updates, the restored-database Hysteria2 file-masquerade security fix, TUIC UDP option conflict warning, translation fixes, and the earlier `v1.7.1` features and `main` fixes ported into the custom UI.
 
 ## Quick Overview
 
@@ -247,10 +247,10 @@ Manage the service with OpenRC: `rc-service s-ui start|stop|restart` and `rc-upd
 
 ## Install legacy Version
 
-**Step 1:** To install your desired legacy version, add the version to the end of the installation command. e.g., ver `v1.7.1.1`:
+**Step 1:** To install your desired legacy version, add the version to the end of the installation command. e.g., ver `v1.7.2.1`:
 
 ```sh
-VERSION=v1.7.1.1 && bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/$VERSION/install.sh) $VERSION
+VERSION=v1.7.2.1 && bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/$VERSION/install.sh) $VERSION
 ```
 
 ## Manual installation
@@ -309,13 +309,13 @@ Version notifications and updates are wired to **this fork** (`https://github.co
 
 ### Publishing a new version
 
-1. Bump `config/version` to a dotted numeric version greater than the previous one, e.g. `1.7.1.2` (tags must match `^v?[0-9]+(\.[0-9]+)*$`; no `-beta` or `+` suffix).
+1. Bump `config/version` to a dotted numeric version greater than the previous one, e.g. `1.7.2.2` (tags must match `^v?[0-9]+(\.[0-9]+)*$`; no `-beta` or `+` suffix).
 2. Commit and push `main`.
 3. Create and push a tag matching the version with a `v` prefix (or publish a GitHub Release on that tag):
 
    ```bash
-   git tag v1.7.1.2
-   git push origin v1.7.1.2
+   git tag v1.7.2.2
+   git push origin v1.7.2.2
    ```
 
 4. The **Release S-UI Plus** workflow (`.github/workflows/release.yml`) builds the Linux and Windows archives, generates `SHA256SUMS`, verifies that the tag matches `config/version`, and publishes the release as the latest release under this fork. The update badge and in-panel upgrade then pick it up automatically. If a tag push does not start the workflow, run **Actions → Release S-UI Plus → Run workflow** and choose the release tag `vX.Y.Z` as the ref (a manual run from `main` builds but does not publish).

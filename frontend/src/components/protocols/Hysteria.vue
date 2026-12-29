@@ -113,7 +113,7 @@
         >
       </label>
       <label class="flex flex-col gap-1">
-        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hop interval ({{ $t('date.s') }})</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ $t('types.hy.hopInterval') }} ({{ $t('date.s') }})</span>
         <input
           v-model.number="hop_interval"
           type="number"

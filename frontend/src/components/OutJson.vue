@@ -203,6 +203,13 @@
     >
       {{ $t('types.hy.hopConflict') }}
     </div>
+    <div
+      v-if="type == inTypes.TUIC && inData.out_json.udp_over_stream && inData.out_json.udp_relay_mode"
+      role="alert"
+      class="rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container border border-light-warning dark:border-dark-warning px-2.5 py-1.5 font-body text-label-sm"
+    >
+      {{ $t('types.tuic.udpConflict') }}
+    </div>
 
     <Headers
       v-if="type == inTypes.HTTP"

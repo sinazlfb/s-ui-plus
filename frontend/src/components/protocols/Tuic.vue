@@ -45,6 +45,13 @@
       <span class="min-w-0 font-body text-label-sm text-light-on-surface dark:text-dark-on-surface">UDP Over Stream</span>
       <ToggleSwitch :model-value="!!data.udp_over_stream" label="UDP Over Stream" @update:model-value="data.udp_over_stream = $event" />
     </div>
+    <div
+      v-if="data.udp_over_stream && data.udp_relay_mode"
+      role="alert"
+      class="col-span-full rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container border border-light-warning dark:border-dark-warning px-2.5 py-1.5 font-body text-label-sm"
+    >
+      {{ $t('types.tuic.udpConflict') }}
+    </div>
   </template>
   <label class="flex flex-col gap-1">
     <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ $t('types.tuic.congControl') }}</span>
@@ -148,11 +155,11 @@ const congestionControl = computed({
 
 const auth_timeout = computed({
   get: (): number | '' => data.value.auth_timeout ? parseInt(data.value.auth_timeout.replace('s','')) : '',
-  set: (newValue:number) => { data.value.auth_timeout = newValue ? newValue + 's' : '' },
+  set: (newValue:number) => { data.value.auth_timeout = newValue ? newValue + 's' : undefined },
 })
 
 const heartbeat = computed({
   get: (): number | '' => data.value.heartbeat ? parseInt(data.value.heartbeat.replace('s','')) : '',
-  set: (newValue:number) => { data.value.heartbeat = newValue ? newValue + 's' : '' },
+  set: (newValue:number) => { data.value.heartbeat = newValue ? newValue + 's' : undefined },
 })
 </script>

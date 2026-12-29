@@ -6,8 +6,8 @@ Security fixes go into the latest release only. Please update to the newest vers
 
 | Version               | Supported |
 | --------------------- | --------- |
-| latest (1.7.1 base + S-UI Plus updates) | ✅ |
-| older than 1.7.1      | ❌        |
+| latest (1.7.2 base + S-UI Plus updates) | ✅ |
+| older than 1.7.2      | ❌        |
 
 ## Reporting a vulnerability
 
