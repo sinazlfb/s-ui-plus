@@ -1,6 +1,6 @@
 <div dir="rtl" align="center">
 
-🇮🇷 برای مشاهده صفحه فارسی روی [این لینک](https://sinazlfb.github.io/s-ui-plus/fa/) کلیک کنید.
+🇮🇷 برای مشاهده صفحه فارسی روی [این لینک](README.fa.md) کلیک کنید.
 
 </div>
 

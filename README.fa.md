@@ -1,6 +1,6 @@
 <div align="center">
 
-🌍 [English](README.md) · ✨ [صفحه وب فارسی با فونت وزیر](https://sinazlfb.github.io/s-ui-plus/fa/)
+🌍 [English](README.md)
 
 </div>
 
