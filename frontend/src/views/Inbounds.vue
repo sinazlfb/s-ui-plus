@@ -134,13 +134,24 @@
             v-for="item in filteredInbounds"
             :key="itemKey(item)"
             data-inbound-card
+            :data-node-id="item.node_id"
             :data-protocol="item.type"
             :data-search="searchText(item)"
-            class="rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col justify-between gap-2"
-            :class="{ 'opacity-60': item.enable === false }"
+            draggable="true"
+            class="rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col justify-between gap-2 cursor-grab active:cursor-grabbing"
+            :class="{
+              'opacity-60': item.enable === false,
+              'opacity-40': isDragged(item),
+              'ring-2 ring-light-primary dark:ring-dark-primary border-transparent': isDropTarget(item),
+            }"
+            @dragstart="onDragStart(item, $event)"
+            @dragover.prevent="onDragOver(item)"
+            @drop.prevent="onDrop(item)"
+            @dragend="onDragEnd"
           >
             <header class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>
                 <div class="w-7 h-7 shrink-0 rounded-lg bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-primary dark:text-dark-primary">
                   <span class="material-symbols-outlined text-[16px]" aria-hidden="true">login</span>
                 </div>
@@ -231,6 +242,26 @@
                 <span class="font-mono text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums truncate" dir="ltr">{{ usageText(item) }}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  :aria-label="$t('actions.moveUp') + ' ' + item.tag"
+                  :title="$t('actions.moveUp')"
+                  :disabled="groupIndexOf(item) <= 0"
+                  class="sui-icon-btn sui-icon-btn-sm sui-icon-btn-soft"
+                  @click="moveInbound(item, -1)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+                </button>
+                <button
+                  type="button"
+                  :aria-label="$t('actions.moveDown') + ' ' + item.tag"
+                  :title="$t('actions.moveDown')"
+                  :disabled="groupIndexOf(item) >= groupSize(item) - 1"
+                  class="sui-icon-btn sui-icon-btn-sm sui-icon-btn-soft"
+                  @click="moveInbound(item, 1)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+                </button>
                 <button
                   v-if="Data().enableTraffic && item.node_id == 0"
                   type="button"
@@ -326,6 +357,7 @@ import { cloneInbound, Inbound } from '@/types/inbounds'
 import { NodeInbound } from '@/types/nodes'
 import { tls } from '@/types/tls'
 import RandomUtil from '@/plugins/randomUtil'
+import { useSaving } from '@/plugins/saving'
 
 interface StatsResponse {
   stats: Record<string, [number, number]>
@@ -360,6 +392,23 @@ const allInbounds = computed((): NodeInbound[] => {
 
 const itemKey = (item: NodeInbound): string => {
   return item.node_id + ':' + item.id
+}
+
+// The inbounds of one server as that server stores them, unfiltered: a move
+// needs the whole list, even when the page shows only a search result.
+const groupInbounds = (nodeId: number): NodeInbound[] => {
+  if (nodeId == 0) {
+    return inbounds.value.map(i => ({ ...i, node_id: 0, node_name: '' } as NodeInbound))
+  }
+  return (Data().nodeInbounds ?? []).filter(i => i.node_id == nodeId)
+}
+
+const groupIndexOf = (item: NodeInbound): number => {
+  return groupInbounds(item.node_id).findIndex(i => i.id == item.id)
+}
+
+const groupSize = (item: NodeInbound): number => {
+  return groupInbounds(item.node_id).length
 }
 
 const tlsConfigs = computed((): tls[] => {
@@ -584,6 +633,74 @@ const clone = async (item: NodeInbound) => {
   const newInbound = cloneInbound(inbound, newTag, RandomUtil.randomIntRange(10000, 60000))
   await Data().save("inbounds", "new", newInbound, undefined, item.node_id || undefined)
   cloneLoading.value = ""
+}
+
+// A new order is saved at once, with the one it was made from: the server
+// refuses it when that is not the order it holds any more. The next move waits
+// for the answer, since it has to start from the new order. Each server's
+// inbounds are ordered among themselves: the order links and subscriptions
+// serve follows it.
+const { once } = useSaving()
+
+const placeInbound = async (item: NodeInbound, to: number) => {
+  const from = groupInbounds(item.node_id).map(i => i.id)
+  const place = from.indexOf(item.id)
+  if (place == -1 || place == to || to < 0 || to >= from.length) return
+  const ids = from.filter(i => i != item.id)
+  ids.splice(to, 0, item.id)
+  await once(() => Data().save('inbounds', 'sort', { ids: ids, from: from }, undefined, item.node_id || undefined))
+}
+
+// Dragging is mouse-only: HTML5 drag and drop never starts from a touch in
+// most mobile browsers, so the buttons are the way to reorder there.
+const moveInbound = async (item: NodeInbound, delta: number) => {
+  const index = groupIndexOf(item)
+  if (index == -1) return
+  await placeInbound(item, index + delta)
+}
+
+const draggedInbound = ref<NodeInbound | null>(null)
+const dragOverKey = ref('')
+
+const isDragged = (item: NodeInbound): boolean => {
+  const source = draggedInbound.value
+  return !!source && source.node_id == item.node_id && source.id == item.id
+}
+
+const isDropTarget = (item: NodeInbound): boolean => {
+  const source = draggedInbound.value
+  return !!source && source.node_id == item.node_id && source.id != item.id && dragOverKey.value == itemKey(item)
+}
+
+const onDragStart = (item: NodeInbound, event?: Event) => {
+  draggedInbound.value = item
+  dragOverKey.value = ''
+  const dataTransfer = (event as DragEvent | undefined)?.dataTransfer
+  if (dataTransfer) {
+    dataTransfer.effectAllowed = 'move'
+    dataTransfer.setData('text/plain', itemKey(item))
+  }
+}
+
+const onDragOver = (item: NodeInbound) => {
+  const source = draggedInbound.value
+  if (source && source.node_id == item.node_id && source.id != item.id) {
+    dragOverKey.value = itemKey(item)
+  }
+}
+
+const onDrop = async (item: NodeInbound) => {
+  const source = draggedInbound.value
+  draggedInbound.value = null
+  dragOverKey.value = ''
+  if (!source || source.node_id != item.node_id || source.id == item.id) return
+  const to = groupInbounds(item.node_id).findIndex(i => i.id == item.id)
+  if (to != -1) await placeInbound(source, to)
+}
+
+const onDragEnd = () => {
+  draggedInbound.value = null
+  dragOverKey.value = ''
 }
 
 const stats = ref({

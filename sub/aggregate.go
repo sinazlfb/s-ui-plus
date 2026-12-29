@@ -124,7 +124,7 @@ func resolveSubscription(subId string) (*subscription, error) {
 		var ids []uint
 		if json.Unmarshal(local.Inbounds, &ids) == nil {
 			var inbounds []*model.Inbound
-			if err := db.Model(model.Inbound{}).Preload("Tls").Where("id in ? AND enable = ?", ids, true).Find(&inbounds).Error; err != nil {
+			if err := db.Model(model.Inbound{}).Preload("Tls").Where("id in ? AND enable = ?", ids, true).Order("position, id").Find(&inbounds).Error; err != nil {
 				return nil, err
 			}
 			result.inbounds = inbounds

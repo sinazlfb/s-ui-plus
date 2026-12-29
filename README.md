@@ -21,6 +21,7 @@
 - **رابط کاربری فشرده بازطراحی‌شده:** پنل با Tailwind CSS بازطراحی شده (مودال‌های فشرده، فرم‌های جمع‌وجور، تم روشن/تاریک، اعداد فارسی و تاریخ شمسی) و برندینگ آن به S-UI Plus تغییر کرده است.
 - **بهبود قوانین مسیریابی و DNS:** فعال/غیرفعال کردن قوانین بدون حذف آن‌ها، حفظ ترتیب، و پشتیبانی از گزینه‌های جدید sing-box (TLS Fragment/Spoof، Resolve، Optimistic DNS Cache، BBR و Hop Interval در Hysteria2، SSH/Taildrop در Tailscale و ویرایشگر JSON در فرم‌ها).
 - **فرانت‌اند داخل مخزن:** پوشه `frontend/` حالا بخشی از همین مخزن است و نیازی به submodule جداگانه ندارد.
+- **ترتیب اینبندها با درگ اند دراپ:** جابه‌جایی اینبندها با کشیدن و رها کردن (یا دکمه‌های بالا/پایین) در صفحه اینبندها؛ ترتیب ذخیره می‌شود و ترتیب کانفیگ‌ها در لینک‌ها، JSON، Clash و صفحه اشتراک کلاینت‌ها بر اساس همان ترتیب خواهد بود.
 - **بروزرسانی از همین فورک:** اعلان نسخه جدید و نصب آپدیت از Releaseهای همین مخزن (`sinazlfb/s-ui-plus`) انجام می‌شود، نه مخزن اصلی S-UI.
 
 نصب سریع (لینوکس/مک):
@@ -40,7 +41,7 @@ cd s-ui-plus
 
 ## What is S-UI Plus?
 
-S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.2** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.2.1` for this S-UI Plus release on top of upstream `1.7.2`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
+S-UI Plus keeps the full S-UI feature set and adds the features this deployment needs. It is based on **S-UI v1.7.2** and keeps `config/name = s-ui` so that existing S-UI databases and configs stay compatible and the fork can be synced with upstream releases. The fork's release version is tracked in `config/version` (`1.7.2.2` for this S-UI Plus release on top of upstream `1.7.2`) so update checks and in-panel upgrades compare against this fork's GitHub releases. The frontend is stored directly in `frontend/` (no git submodule), so cloning this repository gives you everything needed to build the panel.
 
 ## Screenshots
 
@@ -70,6 +71,9 @@ Screenshots of the S-UI Plus compact UI running locally (light theme, English an
 - One subscription link per user serves this server's enabled inbounds plus the enabled inbounds of every node the user lives on.
 - Traffic reported on the subscription page, subscription headers, and link info is the sum of the user's traffic on this server and all nodes.
 - External links are served once across servers.
+
+### Inbound ordering
+- Drag and drop inbounds (or use the move buttons) on the Inbounds page to set the order they are shown in. Each server's inbounds are ordered among themselves, the order is stored with the inbound position, and the links, sing-box JSON, Clash configs and subscription page served to clients follow it.
 
 ### Subscription page
 - Built-in HTML subscription page with Persian/English language switch and light/dark theme toggle, remembered per subscription user.
@@ -105,6 +109,7 @@ Screenshots of the S-UI Plus compact UI running locally (light theme, English an
 | Multi-node management & node status         | :heavy_check_mark: |
 | Node backup & restore to a new server       | :heavy_check_mark: |
 | Aggregated subscription links & traffic     | :heavy_check_mark: |
+| Drag & drop inbound ordering                | :heavy_check_mark: |
 | Localized subscription page (fa/en + theme) | :heavy_check_mark: |
 
 ## Supported Platforms
@@ -247,10 +252,10 @@ Manage the service with OpenRC: `rc-service s-ui start|stop|restart` and `rc-upd
 
 ## Install legacy Version
 
-**Step 1:** To install your desired legacy version, add the version to the end of the installation command. e.g., ver `v1.7.2.1`:
+**Step 1:** To install your desired legacy version, add the version to the end of the installation command. e.g., ver `v1.7.2.2`:
 
 ```sh
-VERSION=v1.7.2.1 && bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/$VERSION/install.sh) $VERSION
+VERSION=v1.7.2.2 && bash <(curl -Ls https://raw.githubusercontent.com/sinazlfb/s-ui-plus/$VERSION/install.sh) $VERSION
 ```
 
 ## Manual installation

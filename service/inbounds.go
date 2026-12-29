@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -70,7 +71,7 @@ func (s *InboundService) getById(ids string) (*[]map[string]interface{}, error) 
 	var inbound []model.Inbound
 	var result []map[string]interface{}
 	db := database.GetDB()
-	err := db.Model(model.Inbound{}).Where("id in ?", strings.Split(ids, ",")).Scan(&inbound).Error
+	err := db.Model(model.Inbound{}).Where("id in ?", strings.Split(ids, ",")).Order("position, id").Scan(&inbound).Error
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +88,7 @@ func (s *InboundService) getById(ids string) (*[]map[string]interface{}, error) 
 func (s *InboundService) GetAll() (*[]map[string]interface{}, error) {
 	db := database.GetDB()
 	inbounds := []model.Inbound{}
-	err := db.Model(model.Inbound{}).Scan(&inbounds).Error
+	err := db.Model(model.Inbound{}).Order("position, id").Scan(&inbounds).Error
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +136,7 @@ func (s *InboundService) GetAll() (*[]map[string]interface{}, error) {
 func (s *InboundService) FromIds(ids []uint) ([]*model.Inbound, error) {
 	db := database.GetDB()
 	inbounds := []*model.Inbound{}
-	err := db.Model(model.Inbound{}).Where("id in ?", ids).Scan(&inbounds).Error
+	err := db.Model(model.Inbound{}).Where("id in ?", ids).Order("position, id").Scan(&inbounds).Error
 	if err != nil {
 		return nil, err
 	}
@@ -169,6 +170,7 @@ func (s *InboundService) Save(tx *gorm.DB, act string, data json.RawMessage, ini
 				return err
 			}
 			oldTag = old.Tag
+			inbound.Position = old.Position
 			// An edit that says nothing about the switch keeps what is
 			// stored: a disabled inbound only comes on when asked to
 			if !inbound.EnableSet {
@@ -177,6 +179,16 @@ func (s *InboundService) Save(tx *gorm.DB, act string, data json.RawMessage, ini
 			err = checkRuleSelectors(tx, "inbound", "inbound", oldTag, inbound.Tag)
 			if err != nil {
 				return err
+			}
+		}
+		if act == "new" {
+			var last struct{ Max *int }
+			err = tx.Model(model.Inbound{}).Select("MAX(position) AS max").Scan(&last).Error
+			if err != nil {
+				return err
+			}
+			if last.Max != nil {
+				inbound.Position = *last.Max + 1
 			}
 		}
 
@@ -283,10 +295,52 @@ func (s *InboundService) Save(tx *gorm.DB, act string, data json.RawMessage, ini
 		if err != nil {
 			return err
 		}
+	case "sort":
+		var order struct {
+			Ids  []uint `json:"ids"`
+			From []uint `json:"from"`
+		}
+		if err = json.Unmarshal(data, &order); err != nil {
+			return err
+		}
+		err = s.sort(tx, order.Ids, order.From)
+		if err != nil {
+			return err
+		}
 	default:
 		return common.NewErrorf("unknown action: %s", act)
 	}
 	return nil
+}
+
+// sort puts the inbounds in the order the page gives: every id of the table,
+// none twice, with from the order the page showed when it made the move. The
+// stored client links follow the same order, which is the one subscriptions
+// serve.
+func (s *InboundService) sort(tx *gorm.DB, ids []uint, from []uint) error {
+	stored := []uint{}
+	err := tx.Model(model.Inbound{}).Order("position, id").Pluck("id", &stored).Error
+	if err != nil {
+		return err
+	}
+	// The page sends the order it shows. If that is not the whole table as
+	// it stands, someone else changed it meanwhile, and placing only some of
+	// the inbounds would leave the rest in an order nobody chose.
+	moved := from != nil && !slices.Equal(from, stored)
+	sorted := slices.Clone(ids)
+	slices.Sort(sorted)
+	expected := slices.Clone(stored)
+	slices.Sort(expected)
+	if moved || !slices.Equal(sorted, expected) {
+		return common.NewError("the inbounds were changed since this page loaded them: reload the page")
+	}
+	for i, id := range ids {
+		err = tx.Model(model.Inbound{}).Where("id = ?", id).Update("position", i).Error
+		if err != nil {
+			return err
+		}
+	}
+	return s.ClientService.orderClientLinks(tx)
 }
 
 func (s *InboundService) UpdateOutJsons(tx *gorm.DB, inboundIds []uint, hostname string) error {
@@ -314,7 +368,7 @@ func (s *InboundService) UpdateOutJsons(tx *gorm.DB, inboundIds []uint, hostname
 func (s *InboundService) GetAllConfig(db *gorm.DB, maxUsers int) ([]json.RawMessage, error) {
 	var inboundsJson []json.RawMessage
 	var inbounds []*model.Inbound
-	err := db.Model(model.Inbound{}).Preload("Tls").Where("enable = ?", true).Find(&inbounds).Error
+	err := db.Model(model.Inbound{}).Preload("Tls").Where("enable = ?", true).Order("position, id").Find(&inbounds).Error
 	if err != nil {
 		return nil, err
 	}

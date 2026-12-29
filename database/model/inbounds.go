@@ -9,6 +9,10 @@ type Inbound struct {
 	Type   string `json:"type" form:"type"`
 	Tag    string `json:"tag" form:"tag" gorm:"unique"`
 	Enable bool   `json:"enable" form:"enable" gorm:"default:true"`
+	// Position is the inbound's place in the panel's list, which is the order
+	// its links are served in to clients. It is the panel's own and never
+	// reaches the core.
+	Position int `json:"-" form:"-" gorm:"index;not null;default:0"`
 	// EnableSet reports whether the decoded JSON gave the switch as a boolean
 	EnableSet bool `json:"-" form:"-" gorm:"-"`
 
@@ -55,6 +59,7 @@ func (i *Inbound) UnmarshalJSON(data []byte) error {
 	delete(raw, "tls_id")
 	delete(raw, "tls")
 	delete(raw, "users")
+	delete(raw, "position")
 
 	// Addrs
 	i.Addrs, _ = json.MarshalIndent(raw["addrs"], "", "  ")

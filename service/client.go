@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -285,6 +286,91 @@ func clientNameJSON(name string) json.RawMessage {
 	return json.RawMessage(encoded)
 }
 
+// inboundRanks maps each inbound's tag to its place in the panel's list.
+func inboundRanks(tx *gorm.DB) (map[string]int, error) {
+	var tags []string
+	if err := tx.Model(model.Inbound{}).Order("position, id").Pluck("tag", &tags).Error; err != nil {
+		return nil, err
+	}
+	ranks := make(map[string]int, len(tags))
+	for i, tag := range tags {
+		ranks[tag] = i
+	}
+	return ranks, nil
+}
+
+// orderLinks puts the local links in the order of the inbounds they belong to,
+// which is the panel's order and the one subscriptions serve. Links of one
+// inbound keep their order, local links come before the external ones, and a
+// local link whose inbound is unknown stays after the others.
+func orderLinks(links []map[string]string, ranks map[string]int) []map[string]string {
+	ordered := slices.Clone(links)
+	rankOf := func(link map[string]string) int {
+		if rank, ok := ranks[link["remark"]]; ok {
+			return rank
+		}
+		return len(ranks)
+	}
+	slices.SortStableFunc(ordered, func(a, b map[string]string) int {
+		aLocal, bLocal := a["type"] == "local", b["type"] == "local"
+		if aLocal != bLocal {
+			if aLocal {
+				return -1
+			}
+			return 1
+		}
+		if !aLocal {
+			return 0
+		}
+		return rankOf(a) - rankOf(b)
+	})
+	return ordered
+}
+
+func sameLinkOrder(a, b []map[string]string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !maps.Equal(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// orderClientLinks rewrites the stored local links of every client in the
+// panel's inbound order, leaving the others as they are. Only clients whose
+// links actually move are written.
+func (s *ClientService) orderClientLinks(tx *gorm.DB) error {
+	ranks, err := inboundRanks(tx)
+	if err != nil {
+		return err
+	}
+	var clients []model.Client
+	if err = tx.Model(model.Client{}).Select("id", "links").Find(&clients).Error; err != nil {
+		return err
+	}
+	for _, client := range clients {
+		var links []map[string]string
+		if json.Unmarshal(client.Links, &links) != nil || len(links) == 0 {
+			continue
+		}
+		ordered := orderLinks(links, ranks)
+		if sameLinkOrder(links, ordered) {
+			continue
+		}
+		encoded, err := json.MarshalIndent(ordered, "", "  ")
+		if err != nil {
+			return err
+		}
+		if err = tx.Model(model.Client{}).Where("id = ?", client.Id).Update("links", encoded).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *ClientService) updateLinksWithFixedInbounds(tx *gorm.DB, clients []*model.Client, hostname string) error {
 	remarkPrefix := (&SettingService{}).SubRemarkPrefix(tx)
 	clientInboundIds := make([][]uint, len(clients))
@@ -309,6 +395,10 @@ func (s *ClientService) updateLinksWithFixedInbounds(tx *gorm.DB, clients []*mod
 	inboundById := make(map[uint]*model.Inbound, len(inbounds))
 	for i := range inbounds {
 		inboundById[inbounds[i].Id] = &inbounds[i]
+	}
+	ranks, err := inboundRanks(tx)
+	if err != nil {
+		return err
 	}
 
 	for index, client := range clients {
@@ -339,6 +429,7 @@ func (s *ClientService) updateLinksWithFixedInbounds(tx *gorm.DB, clients []*mod
 				newClientLinks = append(newClientLinks, clientLink)
 			}
 		}
+		newClientLinks = orderLinks(newClientLinks, ranks)
 
 		links, err := json.MarshalIndent(newClientLinks, "", "  ")
 		if err != nil {
@@ -359,6 +450,10 @@ func (s *ClientService) UpdateClientsOnInboundAdd(tx *gorm.DB, initIds string, i
 	}
 	var inbound model.Inbound
 	err = tx.Model(model.Inbound{}).Preload("Tls").Where("id = ?", inboundId).Find(&inbound).Error
+	if err != nil {
+		return err
+	}
+	ranks, err := inboundRanks(tx)
 	if err != nil {
 		return err
 	}
@@ -387,6 +482,7 @@ func (s *ClientService) UpdateClientsOnInboundAdd(tx *gorm.DB, initIds string, i
 				newClientLinks = append(newClientLinks, clientLink)
 			}
 		}
+		newClientLinks = orderLinks(newClientLinks, ranks)
 
 		client.Links, err = json.MarshalIndent(newClientLinks, "", "  ")
 		if err != nil {
@@ -449,7 +545,10 @@ func (s *ClientService) UpdateClientsOnInboundDelete(tx *gorm.DB, id uint, tag s
 
 func (s *ClientService) UpdateLinksByInboundChange(tx *gorm.DB, inbounds *[]model.Inbound, hostname string, oldTag string) error {
 	remarkPrefix := (&SettingService{}).SubRemarkPrefix(tx)
-	var err error
+	ranks, err := inboundRanks(tx)
+	if err != nil {
+		return err
+	}
 	for _, inbound := range *inbounds {
 		var clientIds []uint
 		err = tx.Raw("SELECT clients.id FROM clients, json_each(CAST(clients.inbounds AS TEXT)) AS je WHERE je.value = ?", inbound.Id).Scan(&clientIds).Error
@@ -480,6 +579,7 @@ func (s *ClientService) UpdateLinksByInboundChange(tx *gorm.DB, inbounds *[]mode
 					newClientLinks = append(newClientLinks, clientLink)
 				}
 			}
+			newClientLinks = orderLinks(newClientLinks, ranks)
 
 			client.Links, err = json.MarshalIndent(newClientLinks, "", "  ")
 			if err != nil {
